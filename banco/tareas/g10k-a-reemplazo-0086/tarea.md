@@ -1,0 +1,1 @@
+Cambia el valor de "limite" de "100" a "500" en TODOS los archivos del proyecto donde aparezca ese valor (hay varias subcarpetas). Hay un archivo con un valor parecido pero distinto ("7") que NO debes tocar.

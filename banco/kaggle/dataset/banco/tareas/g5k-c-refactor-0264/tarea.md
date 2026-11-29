@@ -1,0 +1,1 @@
+Este proyecto tiene varios módulos en src/ que se importan entre sí y varias pruebas en test/. Renombra "calcularAreaRectangulo" a "calcularAreaRectanguloV2" en TODO el proyecto (código, pruebas y README), sin cambiar lo que hace. Verifica que las pruebas siguen pasando.

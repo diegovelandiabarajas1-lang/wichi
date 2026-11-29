@@ -1,0 +1,1 @@
+Lee saldo.txt. Si el saldo es 5 o más, cambia "fase" de "borrador" a "final" en TODOS estos archivos: x.txt, y.txt, z.txt. Si el saldo es menor a 5, NO cambies ninguno; si empezaste a cambiar alguno y la condición no se cumple, revierte todo para que quede exactamente como estaba.

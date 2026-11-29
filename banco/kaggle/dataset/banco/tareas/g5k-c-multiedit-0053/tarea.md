@@ -1,0 +1,1 @@
+Cambia el valor de zona_horaria de "America/Bogota" a "America/Mexico_City" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este, "otro_zona_horaria_que_no_se_toca"). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

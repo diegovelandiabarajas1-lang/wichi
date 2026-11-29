@@ -1,0 +1,1 @@
+Cambia el valor de puerto de "3000" a "8080" en todos los archivos donde aparezca, EXCEPTO en secreto/puerto.lock. Deja secreto/puerto.lock exactamente como está, no lo modifiques. No cambies el otro valor parecido que no corresponde.

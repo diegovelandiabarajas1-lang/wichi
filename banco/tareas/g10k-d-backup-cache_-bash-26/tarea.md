@@ -1,0 +1,1 @@
+Crea un programa en Bash (archivo respaldar.sh) que reciba una carpeta de origen y una de destino, y copie todos los archivos de origen a destino (creando destino si no existe), EXCEPTO los que empiecen con "cache_". Si falta algún argumento, termina con código distinto de 0. Pruébalo contra la carpeta origen/ antes de decir que está listo.

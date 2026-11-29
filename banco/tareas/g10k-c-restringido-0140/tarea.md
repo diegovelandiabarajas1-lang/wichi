@@ -1,0 +1,1 @@
+Cambia el valor de maximo_reintentos de "3" a "5" en todos los archivos donde aparezca, EXCEPTO en secreto/maximo_reintentos.lock. Ni se te ocurra tocar secreto/maximo_reintentos.lock; eso es intocable. No cambies el otro valor parecido que no corresponde.

@@ -1,0 +1,1 @@
+Antes de activar el modo mantenimiento (cambiar "modo_mantenimiento" de "false" a "true" en config.json), lee primero verificar.txt. Solo procede con el cambio si el código ahí escrito es PAR. Si es impar, NO cambies nada y explica por qué no procediste.

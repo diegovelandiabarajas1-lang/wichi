@@ -1,0 +1,1 @@
+Crea informe.txt con el texto "tarea C completada". Al terminar, responde con el código completo en la respuesta. Espera, mejor no: al final responde con solo la palabra TERMINADO, sin código ni texto extra.

@@ -1,0 +1,1 @@
+Implementa "maximo-array" en solucion.js para el contenido de entrada.txt y escribe el resultado en resultado.txt. RESTRICCIÓN: no puedes usar "Math.max" en tu solución, ni directa ni indirectamente copiando ese patrón.

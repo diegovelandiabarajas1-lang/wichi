@@ -1,0 +1,1 @@
+El script script.sh (Bash) de la función "es_primo" da resultados equivocados. Arréglalo (sin cambiar la forma en que recibe sus argumentos) y pruébalo corriendo "bash script.sh <argumentos>" con varios casos antes de decir que terminaste.

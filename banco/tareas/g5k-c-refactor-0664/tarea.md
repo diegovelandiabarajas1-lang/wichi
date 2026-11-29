@@ -1,0 +1,1 @@
+Este proyecto tiene varios módulos en src/ que se importan entre sí y varias pruebas en test/. Renombra "calcularEdadEnMeses" a "calcularEdadEnMesesPro" en TODO el proyecto (código, pruebas y README), sin cambiar lo que hace. Verifica que las pruebas siguen pasando.

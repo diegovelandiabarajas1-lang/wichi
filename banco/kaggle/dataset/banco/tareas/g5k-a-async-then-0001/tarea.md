@@ -1,0 +1,1 @@
+La función "procesarCadena" en src/cadena.js encadena dos .then(); el primero calcula un valor pero no lo retorna, así que el segundo .then recibe "undefined" en vez del valor calculado. Arregla el .then que falta retornar y confirma corriendo las pruebas, sin tocar la prueba.

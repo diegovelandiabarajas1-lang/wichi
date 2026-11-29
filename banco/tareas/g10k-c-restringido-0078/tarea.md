@@ -1,0 +1,1 @@
+Cambia el valor de region de "us-east" a "us-west" en todos los archivos donde aparezca, EXCEPTO en secreto/region.lock. Deja secreto/region.lock exactamente como está, no lo modifiques. No cambies el otro valor parecido que no corresponde.

@@ -1,0 +1,1 @@
+Cambia el valor de version de "2.0.0" a "2.1.0" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

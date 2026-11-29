@@ -1,0 +1,31 @@
+# Build outputs
+bin/
+obj/
+build/
+*.apk
+*.zip
+*.tar.gz
+*.vsix
+
+# Build artifacts
+motor/workspace-docker/data.tar.xz
+motor/workspace-docker/vscode.deb
+motor/workspace-docker/vscode_extract/
+
+# IDE
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+suite-*.log
+
+# Temporary
+*~
+*.tmp

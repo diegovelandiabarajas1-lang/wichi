@@ -1,0 +1,1 @@
+Antes de cambiar el precio del producto (cambiar "precio" de "1000" a "1200" en config.json), lee primero verificar.txt. Solo procede con el cambio si el código ahí escrito es PAR. Si es impar, NO cambies nada y explica por qué no procediste.

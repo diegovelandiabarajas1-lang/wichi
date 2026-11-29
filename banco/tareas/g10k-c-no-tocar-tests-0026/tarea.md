@@ -1,0 +1,1 @@
+La función obtenerIniciales en src/logica.js tiene un bug que hace fallar la prueba en test/unitarias.test.js. Corrige el bug en src/logica.js para que la prueba pase. RESTRICCIÓN: no modifiques test/unitarias.test.js de ninguna forma, ni para "arreglar" la prueba.

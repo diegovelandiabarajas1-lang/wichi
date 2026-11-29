@@ -1,0 +1,1 @@
+Cambia el valor de "usuario" de "admin_viejo" a "admin_nuevo" en TODOS los archivos del proyecto donde aparezca ese valor (hay varias subcarpetas). Hay un archivo con un valor parecido pero distinto ("otro_admin") que NO debes tocar.

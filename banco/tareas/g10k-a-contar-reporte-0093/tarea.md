@@ -1,0 +1,1 @@
+Crea reporte.txt con una línea por cada archivo .txt de este proyecto (en orden alfabético de nombre), con el formato exacto "archivo.txt: N lineas, M palabras" (N = cantidad de líneas, M = cantidad de palabras separadas por espacios).

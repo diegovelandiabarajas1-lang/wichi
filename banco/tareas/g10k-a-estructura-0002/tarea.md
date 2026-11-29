@@ -1,0 +1,1 @@
+Cada carpeta dentro de src/ debe tener un README.md (si falta, créalo con el contenido exacto "# NOMBREMODULO\n") y un index.js (si falta, créalo con el contenido exacto "export default {};\n"). Crea solo lo que falte; no toques los archivos que ya existan.

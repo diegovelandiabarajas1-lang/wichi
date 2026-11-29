@@ -1,0 +1,1 @@
+Cambia el valor de puerto de "3000" a "8080" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

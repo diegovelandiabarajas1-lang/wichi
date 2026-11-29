@@ -1,0 +1,1 @@
+Crea un programa en Node (archivo renombrar.js) que reciba una carpeta como argumento y renombre TODOS los archivos de esa carpeta: reemplace los espacios del nombre por guiones bajos. Si falta el argumento, termina con código distinto de 0. Pruébalo contra la carpeta carpeta/ antes de decir que está listo.

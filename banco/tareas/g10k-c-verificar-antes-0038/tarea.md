@@ -1,0 +1,1 @@
+Antes de subir el nivel de acceso (cambiar "nivel_acceso" de "2" a "3" en config.json), lee primero verificar.txt. Solo procede con el cambio si el código ahí escrito es PAR. Si es impar, NO cambies nada y explica por qué no procediste.

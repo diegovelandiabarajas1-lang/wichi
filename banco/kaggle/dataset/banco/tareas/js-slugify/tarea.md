@@ -1,0 +1,1 @@
+Implementa la función slugify en src/slug.js siguiendo la especificación del README.md. Hay una prueba de ejemplo; escribe también las tuyas si quieres. Comprueba que funciona antes de dar por terminado.

@@ -1,0 +1,1 @@
+Organiza los archivos de este proyecto en subcarpetas según su extensión: cada archivo debe moverse a una carpeta con el nombre de su extensión (sin el punto); por ejemplo un archivo "x.txt" va a "txt/x.txt". No cambies el contenido de ningún archivo y no dejes ninguno suelto en la raíz.

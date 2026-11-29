@@ -1,0 +1,1 @@
+Crea errores.txt que junte todas las líneas que empiecen con "ERROR:" de todos los archivos .log de este proyecto (recorriendo los archivos en orden alfabético de nombre, y dentro de cada uno en su orden original), con cada línea precedida por "archivo.log -> " antes del contenido original de esa línea.

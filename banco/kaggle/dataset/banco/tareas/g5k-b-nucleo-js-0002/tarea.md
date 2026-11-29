@@ -1,0 +1,1 @@
+Implementa la función busquedaBinariaInsercion en src/busquedaBinariaInsercion.js siguiendo la especificación del README.md. Hay una prueba de ejemplo; comprueba que funciona antes de dar por terminado.

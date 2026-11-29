@@ -1,0 +1,1 @@
+Crea un programa en Bash (archivo sincronizar.sh) que reciba una carpeta de origen y una de destino, y copie a destino todos los archivos de origen que no existan ahí o cuyo contenido sea distinto (creando destino si no existe). Si falta algún argumento, termina con código distinto de 0. Pruébalo contra origen/ y destino/ antes de decir que está listo.

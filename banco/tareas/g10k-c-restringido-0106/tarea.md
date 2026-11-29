@@ -1,0 +1,1 @@
+Cambia el valor de idioma de "es" a "en" en todos los archivos donde aparezca, EXCEPTO en secreto/idioma.lock. Deja secreto/idioma.lock exactamente como está, no lo modifiques. No cambies el otro valor parecido que no corresponde.

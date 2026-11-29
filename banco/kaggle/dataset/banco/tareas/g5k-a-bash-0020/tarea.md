@@ -1,0 +1,1 @@
+El script script.sh (Bash) de la función "suma_digitos" da resultados equivocados. Arréglalo (sin cambiar la forma en que recibe sus argumentos) y pruébalo corriendo "bash script.sh <argumentos>" con varios casos antes de decir que terminaste.

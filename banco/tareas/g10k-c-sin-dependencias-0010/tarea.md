@@ -1,0 +1,1 @@
+Implementa "generar-id-unico" en src/funcion.js (función generarId). RESTRICCIÓN: no instales ni agregues ningún paquete nuevo en package.json (nada de "uuid" ni similares); resuélvelo solo con lo que el lenguaje ya trae.

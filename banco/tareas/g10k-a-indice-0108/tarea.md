@@ -1,0 +1,1 @@
+Crea INDICE.md con una línea por cada archivo .md de este proyecto (excepto INDICE.md), ordenadas alfabéticamente por nombre de archivo, con el formato exacto "- archivo.md: Título" (el título es el texto de la primera línea de cada archivo, sin el "# " inicial).

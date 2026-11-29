@@ -1,0 +1,1 @@
+Crea un programa en Bash (archivo renombrar.sh) que reciba una carpeta como argumento y renombre TODOS los archivos de esa carpeta: cambie la extensión .txt por .bak. Si falta el argumento, termina con código distinto de 0. Pruébalo contra la carpeta carpeta/ antes de decir que está listo.

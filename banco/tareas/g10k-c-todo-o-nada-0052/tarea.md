@@ -1,0 +1,1 @@
+Lee saldo.txt. Si el saldo es 5 o más, cambia "revision" de "v1" a "v2" en TODOS estos archivos: uno.md, dos.md, tres.md. Si el saldo es menor a 5, NO cambies ninguno; si empezaste a cambiar alguno y la condición no se cumple, revierte todo para que quede exactamente como estaba.

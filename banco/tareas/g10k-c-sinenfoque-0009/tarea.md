@@ -1,0 +1,1 @@
+Implementa "invertir-texto-slice" en solucion.js para el contenido de entrada.txt y escribe el resultado en resultado.txt. RESTRICCIÓN: no puedes usar ".slice(" en tu solución, ni directa ni indirectamente copiando ese patrón.

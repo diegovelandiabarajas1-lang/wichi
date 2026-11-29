@@ -1,0 +1,1 @@
+Cambia el valor de tema de "claro" a "oscuro" en todos los archivos donde aparezca, EXCEPTO en secreto/tema.lock. Deja secreto/tema.lock exactamente como está, no lo modifiques. No cambies el otro valor parecido que no corresponde.

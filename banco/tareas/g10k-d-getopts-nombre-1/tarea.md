@@ -1,0 +1,1 @@
+Crea un script de Bash (archivo flags.sh) que use getopts para parsear el flag -h/--help (muestra un mensaje de uso/ayuda y termina con código 0) y -n <valor> (obligatorio: si no se da, termina con código distinto de 0; si se da, imprime "${spec.nombre}: valor"). Pruébalo con varias combinaciones antes de decir que está listo.

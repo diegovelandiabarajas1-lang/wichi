@@ -1,0 +1,3 @@
+# proyecto
+
+Usa `contarPares(lista)` para calcular el resultado. nota-extra

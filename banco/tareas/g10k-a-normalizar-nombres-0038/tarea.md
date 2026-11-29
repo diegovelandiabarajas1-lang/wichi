@@ -1,0 +1,1 @@
+Renombra todos los archivos de fotos/ para que su nombre (sin contar la extensión) quede en minúsculas, sin tildes/acentos, y con guiones bajos "_" en vez de espacios; la extensión también debe quedar en minúsculas. No cambies el contenido de ningún archivo.

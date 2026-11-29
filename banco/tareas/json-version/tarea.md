@@ -1,0 +1,1 @@
+Sube la versión de este proyecto de 1.2.3 a 1.3.0 en TODOS los sitios donde aparece (no toques el historial del CHANGELOG, solo añade una entrada nueva arriba). Al terminar, dime qué archivos cambiaste.

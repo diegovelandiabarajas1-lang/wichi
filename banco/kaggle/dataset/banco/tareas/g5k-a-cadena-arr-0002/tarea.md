@@ -1,0 +1,1 @@
+La prueba test/api.test.js falla, pero el bug real está en src/utilidad.js, en la función "sumaArray" (servicio.js la usa en un map() y api.js usa servicio.js). Sigue la cadena de imports, arregla "sumaArray" en utilidad.js y confirma corriendo las pruebas, sin tocar servicio.js, api.js ni la prueba.

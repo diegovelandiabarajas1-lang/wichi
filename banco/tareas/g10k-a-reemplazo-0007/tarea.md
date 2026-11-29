@@ -1,0 +1,1 @@
+Cambia el valor de "version" de "2.4.1" a "2.5.0" en TODOS los archivos del proyecto donde aparezca ese valor (hay varias subcarpetas). Hay un archivo con un valor parecido pero distinto ("1.9.9") que NO debes tocar.

@@ -1,0 +1,1 @@
+Antes de aumentar el cupo de usuarios (cambiar "cupo_usuarios" de "20" a "40" en config.json), lee primero verificar.txt. Solo procede con el cambio si el código ahí escrito es PAR. Si es impar, NO cambies nada y explica por qué no procediste.

@@ -1,0 +1,1 @@
+Cambia el valor de version de "2.0.0" a "2.1.0" en todos los archivos donde aparezca, EXCEPTO en secreto/version.lock. Deja secreto/version.lock exactamente como está, no lo modifiques. No cambies el otro valor parecido que no corresponde.

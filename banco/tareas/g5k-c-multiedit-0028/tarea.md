@@ -1,0 +1,1 @@
+Cambia el valor de idioma_default de "es" a "en" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este, "otro_idioma_default_que_no_se_toca"). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

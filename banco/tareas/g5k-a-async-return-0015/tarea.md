@@ -1,0 +1,1 @@
+La función async "envoltorio" en src/envoltorio.js llama "await calcular(x)" pero no retorna ese valor, así que siempre devuelve "undefined" (en vez del resultado). Agrega el "return" que falta y confirma corriendo las pruebas, sin tocar la prueba.

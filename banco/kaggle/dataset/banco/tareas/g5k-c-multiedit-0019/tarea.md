@@ -1,0 +1,1 @@
+Cambia el valor de url de "https://old.ejemplo.com" a "https://new.ejemplo.com" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este, "otro_url_que_no_se_toca"). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

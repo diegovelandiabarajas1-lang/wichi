@@ -1,0 +1,1 @@
+Implementa "leer-csv" en src/funcion.js (función leerCsv). RESTRICCIÓN: no instales ni agregues ningún paquete nuevo en package.json (nada de "csv-parse" ni similares); resuélvelo solo con lo que el lenguaje ya trae.

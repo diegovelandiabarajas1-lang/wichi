@@ -1,0 +1,1 @@
+Antes de modificar preferencias.json, guarda una copia EXACTA del contenido original en preferencias.json.bak. Después de tener el respaldo, cambia "maximo_reintentos" de "3" a "5" en preferencias.json.
