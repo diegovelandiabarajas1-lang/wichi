@@ -24,6 +24,7 @@ import { instalarManejadores } from './estabilidad.js';
 import { ipCliente, rechazoPorUsuario, parseLogins } from './identidad.js';
 import { addRoutes } from './routes2.js';
 import { Perfil, AGENTES_BASE, HERRAMIENTAS } from './perfil.js';
+import { IntegrationManager } from './integrations/index.js';
 
 class HttpError extends Error {
   constructor(status, body) {
@@ -65,7 +66,8 @@ export function createMotor(cfg) {
   const mcp = new Mcp({ dir: cfg.dataDir, workdir: cfg.workdir, vault, env: cfg.env });
   const colibri = cfg.backend === 'colibri' ? new Colibri(cfg) : null;
   const perfil = new Perfil(cfg.dataDir);
-  const runner = new Runner({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil });
+  const integraciones = new IntegrationManager();
+  const runner = new Runner({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil, integraciones });
   const failures = new Map(); // ip -> {n, until}
   const loginsPermitidos = parseLogins(cfg.env?.MOTOR_TS_LOGINS);
   const started = Date.now();
@@ -377,25 +379,29 @@ export function createMotor(cfg) {
   // Se guardan en el perfil bajo la clave «integraciones», cifradas si hay bóveda activa.
   const INTEGRACION_VALIDA = /^[a-z][a-z0-9_-]{0,31}$/;
   route('GET', '/api/wichi/integraciones', () => {
-    const ints = perfil.get().integraciones;
-    // Nunca devuelve claves secretas, solo qué integraciones están configuradas
-    const res = {};
-    for (const [k, v] of Object.entries(ints ?? {})) res[k] = { configurado: true };
+    const res = integraciones.list();
     return { data: res };
   });
   route('PUT', '/api/wichi/integracion/{nombre}', ({ params, body }) => {
     if (!INTEGRACION_VALIDA.test(params.nombre)) throw badRequest('Nombre de integración no válido');
-    if (!body || typeof body !== 'object' || Array.isArray(body)) throw badRequest('Se esperaban credenciales como objeto JSON');
+    const inst = integraciones.integrations.get(params.nombre);
+    if (!inst) throw badRequest(`Integración desconocida: ${params.nombre}`);
+    const creds = body || {};
+    // Guardamos credenciales en el perfil (sin tocar el estado de encendido)
     const p = perfil.get();
     p.integraciones = p.integraciones ?? {};
-    p.integraciones[params.nombre] = body;
-    return { data: { perfil: perfil.set(p) } };
+    p.integraciones[params.nombre] = creds;
+    perfil.set(p);
+    return { data: { perfil: p, integracion: inst.enable() } };
   });
   route('DELETE', '/api/wichi/integracion/{nombre}', ({ params }) => {
+    const inst = integraciones.integrations.get(params.nombre);
+    if (!inst) throw new HttpError(404, { _tag: 'NotFoundError', message: 'Integración no configurada' });
+    inst.disable();
     const p = perfil.get();
-    if (!p.integraciones || !(params.nombre in p.integraciones)) throw new HttpError(404, { _tag: 'NotFoundError', message: 'Integración no configurada' });
-    delete p.integraciones[params.nombre];
-    return { data: { perfil: perfil.set(p) } };
+    if (p.integraciones) delete p.integraciones[params.nombre];
+    perfil.set(p);
+    return { data: { perfil: p } };
   });
   route('GET', '/api/wichi/memoria', () => ({ data: perfil.notas() }));
   route('POST', '/api/wichi/memoria', ({ body }) => {

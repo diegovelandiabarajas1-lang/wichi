@@ -5,7 +5,7 @@ import path from 'node:path';
 import { REVISOR_INSTRUCCIONES } from './verificacion.js';
 
 /** Herramientas propias de Wichinion que un agente puede permitir o negar. */
-export const HERRAMIENTAS = ['read', 'write', 'edit', 'shell', 'glob', 'grep', 'webfetch', 'websearch', 'todo', 'memoria', 'tarea', 'tareas', 'skill'];
+export const HERRAMIENTAS = ['read', 'write', 'edit', 'shell', 'glob', 'grep', 'webfetch', 'websearch', 'todo', 'memoria', 'tarea', 'tareas', 'skill', 'whatsapp_send', 'slack_send', 'discord_send'];
 export const EVENTOS_GANCHO = ['antes', 'despues', 'fin'];
 
 const SOLO_LECTURA = ['write', 'edit', 'shell'];

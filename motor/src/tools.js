@@ -372,6 +372,34 @@ export const TOOLS = {
       return text(`Recibos (${comp.fuente === 'archivo' ? 'de verificar.json' : 'comprobaciones detectadas'}):\n${textoRecibos(recibos)}\n\n${todoBien(recibos) ? 'Todo en verde.' : 'HAY FALLOS: corrígelos antes de decir que está terminado.'}`, { recibos: recibos.map((r) => ({ nombre: r.nombre, ok: r.ok, codigo: r.codigo })), ok: todoBien(recibos), truncated: false });
     },
   },
+    whatsapp_send: {
+      description: 'Envía un mensaje por WhatsApp (requiere integración de WhatsApp encendida).',
+      parameters: { type: 'object', properties: { destino: { type: 'string', description: 'Número de teléfono o ID del contacto' }, texto: { type: 'string', description: 'Texto del mensaje' } }, required: ['texto'] },
+      permission: (i) => ({ action: 'integracion', resources: ['whatsapp/*'], strict: false, metadata: { integracion: 'whatsapp', accion: 'enviar', destino: i.destino } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('whatsapp', i.texto, i.destino);
+        return texto(JSON.stringify(res), { integracion: 'whatsapp' });
+      },
+    },
+    slack_send: {
+      description: 'Envía un mensaje a un canal o usuario de Slack (requiere integración de Slack encendida).',
+      parameters: { type: 'object', properties: { canal: { type: 'string', description: 'Canal o usuario (ej. #general o @usuario)' }, texto: { type: 'string', description: 'Texto del mensaje' } }, required: ['texto'] },
+      permission: (i) => ({ action: 'integracion', resources: ['slack/*'], strict: false, metadata: { integracion: 'slack', accion: 'enviar', destino: i.canal } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('slack', i.texto, i.canal);
+        return texto(JSON.stringify(res), { integracion: 'slack' });
+      },
+    },
+    discord_send: {
+      description: 'Envía un mensaje a un servidor o canal de Discord (requiere integración de Discord encendida).',
+      parameters: { type: 'object', properties: { canal: { type: 'string', description: 'ID o nombre del canal' }, texto: { type: 'string', description: 'Texto del mensaje' } }, required: ['texto'] },
+      permission: (i) => ({ action: 'integracion', resources: ['discord/*'], strict: false, metadata: { integracion: 'discord', accion: 'enviar', destino: i.canal } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('discord', i.texto, i.canal);
+        return texto(JSON.stringify(res), { integracion: 'discord' });
+      },
+    },
+
 };
 
 const strip = (h) => htmlToText(h).replace(/\s+/g, ' ').trim();

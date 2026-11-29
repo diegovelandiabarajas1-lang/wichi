@@ -97,9 +97,10 @@ const TAREAS_TOOL = {
 };
 
 export class Runner {
-  constructor({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil }) {
+  constructor({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil, integraciones }) {
     this.bus = bus;
     this.perfil = perfil ?? null;
+    this.integraciones = integraciones ?? null;
     this.audit = audit;
     /** Sesiones que ya leyeron contenido externo (web, MCP): desde ahí, lo sensible exige permiso expreso cada vez. */
     this.taint = new Set();
@@ -768,7 +769,7 @@ ${r.status === 'fulfilled' ? r.value : 'Falló: ' + (r.reason?.message ?? r.reas
     const aislada = (() => { const t = mcpTools.find((m) => m.name === tc.name); return !!t && this.mcp.sandboxed(t.server); })();
     if (recent.filter(same).length >= (aislada ? 5 : 2)) return fail('Llamada repetida varias veces con los mismos argumentos: cambia de estrategia o explica al usuario qué falta.', 'DoomLoop', input);
 
-    const toolCtx = makeCtx({ cfg: this.cfg, session: s, signal: run.abort.signal, protectedDirs: this.protectedDirs, secrets: [this.creds.key('nvidia'), this.cfg.password], snapshot: (abs) => this.store.recordFile(s.id, abs), perfil: this.perfil, entorno: this.entorno, proyectos: this.proyectos, run });
+    const toolCtx = makeCtx({ cfg: this.cfg, session: s, signal: run.abort.signal, protectedDirs: this.protectedDirs, secrets: [this.creds.key('nvidia'), this.cfg.password], snapshot: (abs) => this.store.recordFile(s.id, abs), perfil: this.perfil, entorno: this.entorno, proyectos: this.proyectos, run, integraciones: this.integraciones });
     const mcp = mcpTools.find((m) => m.name === tc.name);
     const def = tc.name === 'skill' || tc.name === 'mcp_activar' || tc.name === 'tarea' || tc.name === 'tareas' || tc.name === 'revisar' || NOMBRES_EQUIPO.has(tc.name) ? null : TOOLS[tc.name];
     if (!def && !mcp && tc.name !== 'skill' && tc.name !== 'mcp_activar' && tc.name !== 'tarea' && tc.name !== 'tareas' && tc.name !== 'revisar' && !NOMBRES_EQUIPO.has(tc.name)) return fail(`Herramienta desconocida: ${tc.name}`, 'UnknownTool', input);
