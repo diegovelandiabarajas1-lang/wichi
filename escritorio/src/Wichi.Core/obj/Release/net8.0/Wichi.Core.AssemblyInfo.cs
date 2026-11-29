@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Wichi.Core")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b4d3fd3fc1fba95ee84bebe99b251ffbe0d38895")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+735fe6dbda7130152527a0a5d7206f18311eb972")]
 [assembly: System.Reflection.AssemblyProductAttribute("Wichi.Core")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Wichi.Core")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v8.0": {},
     ".NETCoreApp,Version=v8.0/win-x64": {
-      "Wichi/0.5.70": {
+      "Wichi/0.5.71": {
         "dependencies": {
           "Avalonia": "11.2.8",
           "Avalonia.Desktop": "11.2.8",
@@ -297,7 +297,7 @@
     }
   },
   "libraries": {
-    "Wichi/0.5.70": {
+    "Wichi/0.5.71": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
