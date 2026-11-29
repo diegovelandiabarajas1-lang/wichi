@@ -1,0 +1,12 @@
+D:\Wichi\escritorio\src\Wichi.Core\bin\Debug\net8.0\Wichi.Core.deps.json
+D:\Wichi\escritorio\src\Wichi.Core\bin\Debug\net8.0\Wichi.Core.dll
+D:\Wichi\escritorio\src\Wichi.Core\bin\Debug\net8.0\Wichi.Core.pdb
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\Wichi.Core.csproj.AssemblyReference.cache
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\Wichi.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\Wichi.Core.AssemblyInfoInputs.cache
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\Wichi.Core.AssemblyInfo.cs
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\Wichi.Core.csproj.CoreCompileInputs.cache
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\Wichi.Core.dll
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\refint\Wichi.Core.dll
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\Wichi.Core.pdb
+D:\Wichi\escritorio\src\Wichi.Core\obj\Debug\net8.0\ref\Wichi.Core.dll
