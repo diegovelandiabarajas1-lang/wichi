@@ -26,11 +26,24 @@ jobs:
             -p:PublishSingleFile=true \
             -o ./publish/macos
 
+      - name: List publish output (debug)
+        run: |
+          ls -la ./publish/macos/
+
       - name: Prepare macOS app bundle structure
         run: |
           mkdir -p ./publish/Wichi-macOS.app/Contents/MacOS
           mkdir -p ./publish/Wichi-macOS.app/Contents/Resources
-          cp ./publish/macos/Wichi.App ./publish/Wichi-macOS.app/Contents/MacOS/Wichi
+          # El ejecutable publicado se llama como el assembly (Wichi.App o Wichi)
+          if [ -f ./publish/macos/Wichi.App ]; then
+            cp ./publish/macos/Wichi.App ./publish/Wichi-macOS.app/Contents/MacOS/Wichi
+          elif [ -f ./publish/macos/Wichi ]; then
+            cp ./publish/macos/Wichi ./publish/Wichi-macOS.app/Contents/MacOS/Wichi
+          else
+            echo "ERROR: No se encontro el ejecutable publicado en ./publish/macos/"
+            ls -la ./publish/macos/
+            exit 1
+          fi
           chmod +x ./publish/Wichi-macOS.app/Contents/MacOS/Wichi
 
       - name: Create Info.plist
