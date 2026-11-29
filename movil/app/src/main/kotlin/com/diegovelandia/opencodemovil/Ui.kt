@@ -519,7 +519,7 @@ fun SettingsScreen(vm: AppViewModel) {
             HistorialVersiones()
             MusicaSection(vm)
             ConectoresSection(vm)
-            IntegracionesSection(vm)
+            PantallaIntegracionesVisuales(vm)
             Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(16.dp)) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     var añadirCuenta by remember { mutableStateOf(false) }

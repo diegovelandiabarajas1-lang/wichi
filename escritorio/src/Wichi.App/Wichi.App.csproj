@@ -7,7 +7,7 @@
     <RootNamespace>Wichi.App</RootNamespace>
     <AssemblyName>Wichi</AssemblyName>
     <LangVersion>latest</LangVersion>
-    <Version>0.5.67</Version>
+    <Version>0.5.69</Version>
     <ApplicationIcon>Assets\wichi.ico</ApplicationIcon>
     <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
   </PropertyGroup>

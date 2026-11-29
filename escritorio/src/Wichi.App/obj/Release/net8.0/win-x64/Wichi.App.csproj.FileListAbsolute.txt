@@ -49,3 +49,4 @@ D:\Wichi\escritorio\src\Wichi.App\obj\Release\net8.0\win-x64\refint\Avalonia\Wic
 D:\Wichi\escritorio\src\Wichi.App\obj\Release\net8.0\win-x64\Wichi.App.csproj.Up2Date
 D:\Wichi\escritorio\src\Wichi.App\obj\Release\net8.0\win-x64\Wichi.App.genruntimeconfig.cache
 D:\Wichi\escritorio\src\Wichi.App\obj\Release\net8.0\win-x64\ref\Wichi.dll
+D:\Wichi\escritorio\src\Wichi.App\obj\Release\net8.0\win-x64\Wichi.App.sourcelink.json

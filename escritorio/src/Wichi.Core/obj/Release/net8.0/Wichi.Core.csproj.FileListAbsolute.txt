@@ -10,3 +10,4 @@ D:\Wichi\escritorio\src\Wichi.Core\obj\Release\net8.0\Wichi.Core.dll
 D:\Wichi\escritorio\src\Wichi.Core\obj\Release\net8.0\refint\Wichi.Core.dll
 D:\Wichi\escritorio\src\Wichi.Core\obj\Release\net8.0\Wichi.Core.pdb
 D:\Wichi\escritorio\src\Wichi.Core\obj\Release\net8.0\ref\Wichi.Core.dll
+D:\Wichi\escritorio\src\Wichi.Core\obj\Release\net8.0\Wichi.Core.sourcelink.json
