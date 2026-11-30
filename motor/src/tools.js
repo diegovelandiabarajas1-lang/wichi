@@ -6,6 +6,8 @@ import { spawn } from 'node:child_process';
 import { resolveSafe, cleanEnv, safeFetch, SafetyError, redact } from './safety.js';
 import { analyzeShell, PROTECTED_WRITE } from './shellpolicy.js';
 import { terminales } from './terminal.js';
+import { despliegues } from './despliegue.js';
+import { modoNocturno } from './modonoc.js';
 
 export class ToolError extends Error {}
 
@@ -495,6 +497,81 @@ export const TOOLS = {
       async run(i, ctx) {
         const lista = terminales.listar();
         return texto(JSON.stringify(lista, null, 2), { terminal: 'list' });
+      },
+    },
+
+    // ───────────────────────────────────────────────────────────────────────
+    // WICHI NOCTURNO — Trabajo autónomo prolongado
+    // ───────────────────────────────────────────────────────────────────────
+    nocturno_activar: {
+      description: 'Activa el modo nocturno en la sesión actual: despliega un Wichi efímero en Docker que trabaja de forma autónoma durante horas. Notifica al usuario al terminar vía la integración indicada.',
+      parameters: { type: 'object', properties: { tarea: { type: 'string', description: 'Tarea que Wichi debe realizar de forma autónoma' }, canal: { type: 'string', description: 'Canal de notificación: whatsapp, slack, discord, gmail o outlook' }, integracion: { type: 'string', description: 'Nombre de la integración a usar para notificar (ej. whatsapp, gmail)' } }, required: ['tarea'] },
+      permission: (i, ctx) => ({ action: 'nocturno', resources: ['activar'], strict: false, metadata: { tarea: String(i.tarea ?? '').slice(0, 200), canal: i.canal } }),
+      async run(i, ctx) {
+        const sessionId = ctx.session?.id;
+        if (!sessionId) throw new Error('No hay sesión activa para activar modo nocturno');
+        if (modoNocturno.estaActivo(sessionId)) throw new Error('Esta sesión ya está en modo nocturno');
+
+        const trabajoHost = ctx.cwd;
+        const d = await despliegues.crear(sessionId, i.tarea, trabajoHost);
+
+        modoNocturno.activar(sessionId, i.tarea, i.canal, i.integracion);
+
+        // Asignar la tarea al contenedor (si es local, ya está en la sesión)
+        await d.asignarTarea();
+
+        return texto(JSON.stringify({
+          id: d.id,
+          sessionId,
+          tarea: i.tarea,
+          puerto: d.puertoHost,
+          estado: d.estado,
+          local: d.local,
+          mensaje: d.local
+            ? 'Modo nocturno LOCAL activado. Wichi trabajará en esta sesión con límites extendidos (hasta 500 pasos). Te notificará al terminar.'
+            : 'Wichi nocturno desplegado en contenedor. Trabajará de forma autónoma durante hasta 8 horas. Te notificará al terminar.',
+        }), { nocturno: d.id });
+      },
+    },
+    nocturno_estado: {
+      description: 'Consulta el estado de un despliegue nocturno o de la sesión actual si está en modo nocturno.',
+      parameters: { type: 'object', properties: { id: { type: 'string', description: 'Id del despliegue nocturno (opcional; si no se da, consulta la sesión actual)' } } },
+      permission: () => ({ action: 'nocturno', resources: ['estado'], strict: false }),
+      async run(i, ctx) {
+        const sessionId = ctx.session?.id;
+        if (i.id) {
+          const d = despliegues.obtener(i.id);
+          const prog = await d.progreso();
+          return texto(JSON.stringify({ id: i.id, sessionId: d.sessionId, tarea: d.tarea, estado: d.estado, progreso: prog }), { nocturno: i.id });
+        }
+        if (!sessionId) throw new Error('No hay sesión activa');
+        if (!modoNocturno.estaActivo(sessionId)) return texto('Esta sesión no está en modo nocturno.', { nocturno: null });
+        const m = modoNocturno.obtener(sessionId);
+        const desplieguesDeSesion = [];
+        for (const [id, d] of despliegues.listar()) {
+          if (d.sessionId === sessionId) desplieguesDeSesion.push(d);
+        }
+        return texto(JSON.stringify({ sessionId, modoNocturno: m.estado, tarea: m.tarea, activado: m.activado, despliegues: desplieguesDeSesion }), { nocturno: sessionId });
+      },
+    },
+    nocturno_listar: {
+      description: 'Lista todos los despliegues nocturnos activos y terminados recientemente.',
+      parameters: { type: 'object', properties: {} },
+      permission: () => ({ action: 'nocturno', resources: ['listar'], strict: false }),
+      async run(i, ctx) {
+        const lista = despliegues.listar();
+        const modos = modoNocturno.listar();
+        return texto(JSON.stringify({ despliegues: lista, modosNocturno: modos }, null, 2), { nocturno: 'list' });
+      },
+    },
+    nocturno_destruir: {
+      description: 'Detiene y destruye un despliegue nocturno, liberando sus recursos.',
+      parameters: { type: 'object', properties: { id: { type: 'string', description: 'Id del despliegue nocturno a destruir' } }, required: ['id'] },
+      permission: (i, ctx) => ({ action: 'nocturno', resources: ['destruir', i.id], strict: false, metadata: { id: i.id } }),
+      async run(i, ctx) {
+        despliegues.destruir(i.id);
+        modoNocturno.detener(ctx.session?.id ?? '');
+        return texto(JSON.stringify({ id: i.id, destruido: true }), { nocturno: i.id });
       },
     },
 

@@ -26,6 +26,8 @@ import { addRoutes } from './routes2.js';
 import { Perfil, AGENTES_BASE, HERRAMIENTAS } from './perfil.js';
 import { IntegrationManager } from './integrations/index.js';
 import { terminales } from './terminal.js';
+import { despliegues } from './despliegue.js';
+import { modoNocturno } from './modonoc.js';
 
 class HttpError extends Error {
   constructor(status, body) {
@@ -434,6 +436,37 @@ export function createMotor(cfg) {
   route('GET', '/api/wichi/terminal/{id}', ({ params }) => {
     const t = terminales.obtener(params.id);
     return { data: { id: t.id, vivo: t.estaVivo(), cerrado: t.closed, creado: t.created, ultimaActividad: t.lastActivity, workdir: t.workdir } };
+  });
+
+  // ── Wichi Nocturno — Trabajo autónomo prolongado ──
+  route('POST', '/api/wichi/nocturno/activar', async ({ body }) => {
+    if (!body || typeof body !== 'object') throw badRequest('Cuerpo requerido');
+    const sessionId = body.sessionId;
+    const tarea = body.tarea;
+    const canal = body.canal;
+    const integracion = body.integracion;
+    if (!sessionId || !tarea) throw badRequest('Faltan «sessionId» o «tarea»');
+    if (modoNocturno.estaActivo(sessionId)) throw badRequest('Esta sesión ya está en modo nocturno');
+
+    const trabajoHost = cfg.workdir;
+    const d = await despliegues.crear(sessionId, tarea, trabajoHost);
+    modoNocturno.activar(sessionId, tarea, canal, integracion);
+    await d.asignarTarea();
+
+    return { data: { id: d.id, sessionId, tarea, puerto: d.puertoHost, estado: d.estado, local: d.local } };
+  });
+  route('GET', '/api/wichi/nocturno/{sessionId}/estado', ({ params }) => {
+    if (!modoNocturno.estaActivo(params.sessionId) && !despliegues.listar().some((d) => d.sessionId === params.sessionId)) {
+      return { data: { sessionId: params.sessionId, estado: 'inactivo' } };
+    }
+    const m = modoNocturno.estaActivo(params.sessionId) ? modoNocturno.obtener(params.sessionId) : null;
+    const ds = despliegues.listar().filter((d) => d.sessionId === params.sessionId);
+    return { data: { sessionId: params.sessionId, modoNocturno: m ? { estado: m.estado, tarea: m.tarea, activado: m.activado } : null, despliegues: ds } };
+  });
+  route('GET', '/api/wichi/nocturno/listar', () => ({ data: { despliegues: despliegues.listar(), modos: modoNocturno.listar() } }));
+  route('DELETE', '/api/wichi/nocturno/{id}/destruir', ({ params }) => {
+    despliegues.destruir(params.id);
+    return { data: { id: params.id, destruido: true } };
   });
   route('GET', '/api/wichi/memoria', () => ({ data: perfil.notas() }));
   route('POST', '/api/wichi/memoria', ({ body }) => {
