@@ -124,7 +124,7 @@ public sealed class MainWindow : Window
     {
         var s = _c.Screen;
         var welcome = s == AppScreen.Home && _c.NeedsKey == true && !_c.WelcomeDismissed && !_c.RestoringKey;
-        _side.IsVisible = s is AppScreen.Home or AppScreen.Chat or AppScreen.History or AppScreen.Settings or AppScreen.LocalStack or AppScreen.Usage or AppScreen.Vault or AppScreen.Proyectos or AppScreen.Perfil;
+        _side.IsVisible = s is AppScreen.Home or AppScreen.Chat or AppScreen.History or AppScreen.Settings or AppScreen.LocalStack or AppScreen.Usage or AppScreen.Vault or AppScreen.Proyectos or AppScreen.Perfil or AppScreen.ProveedoresModelos;
         Control view = s switch
         {
             AppScreen.Account => new AccountView(_c),
@@ -143,6 +143,7 @@ public sealed class MainWindow : Window
             AppScreen.Vault => new VaultView(_c),
             AppScreen.Proyectos => new ProyectosView(_c),
             AppScreen.Perfil => new SettingsView(_c, _c.SettingsSection ?? "agentes"),
+            AppScreen.ProveedoresModelos => new ProveedoresModelosView(_c),
             _ => new Border(),
         };
         _body.Content = view;

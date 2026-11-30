@@ -97,10 +97,11 @@ const TAREAS_TOOL = {
 };
 
 export class Runner {
-  constructor({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil, integraciones }) {
+  constructor({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil, integraciones, proveedores }) {
     this.bus = bus;
     this.perfil = perfil ?? null;
     this.integraciones = integraciones ?? null;
+    this.proveedores = proveedores ?? null;
     this.audit = audit;
     /** Sesiones que ya leyeron contenido externo (web, MCP): desde ahí, lo sensible exige permiso expreso cada vez. */
     this.taint = new Set();
@@ -574,17 +575,42 @@ export class Runner {
     if (s.equipoDe) ctx.system += '\n\n' + guiaMiembro({ nombre: s.equipoNombre, rol: s.equipoRol, personalidad: s.equipoPers, zona: s.zona, vm: s.equipoVm });
     const tools = toolSpecs([...(ctx.skills.length ? [SKILL_TOOL] : []), ...(pendientes.length ? [MCP_ACTIVAR] : []), TAREA_TOOL, TAREAS_TOOL, ...(!s.parentID ? [REVISAR_TOOL] : []), ...(equipoOrq ? [EQUIPO_TOOLS.equipo_lanzar, EQUIPO_TOOLS.equipo_esperar, EQUIPO_TOOLS.equipo_responder, EQUIPO_TOOLS.equipo_enviar] : []), ...(s.equipoDe ? [EQUIPO_TOOLS.pedir_a_equipo] : []), ...visibles]).filter((t) => !denegadas.has(t.function?.name));
     try {
+      // Resolver proveedor del modelo: baseURL y key específicas por proveedor
+      // Si model.id es solo el nombre del proveedor (ej. "openai"), usa su modeloPorDefecto
+      let proveedorResuelto = null;
+      if (this.proveedores) {
+        proveedorResuelto = this.proveedores.buscarModelo(model.id);
+        // Si no se encontró por ID directo, intentar resolver por proveedor (model.id = "openai")
+        if (!proveedorResuelto && this.proveedores.proveedores?.has(model.id)) {
+          const p = this.proveedores.proveedores.get(model.id);
+          if (p.activado) {
+            const def = this.proveedores.resolverModelo(p.id, null);
+            if (def && def.modelo) {
+              proveedorResuelto = { proveedor: p, modelo: def.modelo };
+            }
+          }
+        }
+      }
       let key = this.creds.key('nvidia');
+      let baseURL = this.cfg.nimBase;
       let modelId = model.id;
+      if (proveedorResuelto) {
+        baseURL = proveedorResuelto.proveedor.baseURL;
+        key = this.proveedores.key(proveedorResuelto.proveedor.id) || key;
+        modelId = proveedorResuelto.modelo.id;
+      }
       if (this.colibri) {
         // Colibri: un solo modelo cargado, sin clave. Se espera a que termine de cargar y se usa siempre ese.
         key = this.cfg.backendKey;
         modelId = await this.colibri.ready(run.abort.signal);
-      } else if (model.providerID !== 'nvidia') throw new LlmError(`El Motor solo conoce el proveedor «nvidia» (la conversación usa «${model.providerID}»).`, 400);
+        baseURL = this.cfg.nimBase;
+      } else if (!proveedorResuelto && model.providerID !== 'nvidia') {
+        throw new LlmError(`El Motor solo conoce el proveedor «nvidia» (la conversación usa «${model.providerID}»).`, 400);
+      }
       const hayPantalla = allMcp.some((t) => t.server === 'pantalla');
       if (this.cfg.env?.MOTOR_COMPACTAR !== '0') await this.compactar(s, modelId, key, run.abort.signal);
       let messages = this.notaVm(this.history(s, ctx.system, modelId), hayPantalla);
-      let candidates = this.colibri ? [modelId] : [model.id, ...this.fallbacks.filter((m) => m !== model.id)];
+      let candidates = this.colibri ? [modelId] : [modelId, ...this.fallbacks.filter((m) => m !== modelId)];
       // Con capturas de pantalla (escritorio virtual) en la conversación, si el modelo principal se cae se prueba primero con modelos que VEN imágenes:
       // uno ciego no entiende las capturas y la VM dejaría de funcionar justo cuando más falta hace.
       const conImagenes = messages.some((m) => Array.isArray(m.content) && m.content.some((p) => p.type === 'image_url'));
@@ -595,7 +621,7 @@ export class Runner {
         try {
           // al pasar a otro modelo, el historial se vuelve a armar para ÉL (si no ve imágenes, las capturas se sustituyen por una nota; si las ve, se mandan)
           const mensajes = candidates[ci] === modelId ? messages : this.notaVm(this.history(s, ctx.system, candidates[ci]), hayPantalla);
-          await this.consume({ baseURL: this.cfg.nimBase, key, model: candidates[ci], messages: mensajes, tools, signal: run.abort.signal, extraBody: this.cfg.env?.MOTOR_FORCE_FIRST_TOOL === '1' && run.stepNo === 1 && tools.length ? { tool_choice: 'required' } : undefined, firstByteMs: Number(this.cfg.env?.MOTOR_FIRST_BYTE_MS) || (this.colibri ? 900000 : 120000), idleMs: Number(this.cfg.env?.MOTOR_IDLE_MS) || (this.colibri ? 300000 : 120000) }, (ev) => {
+          await this.consume({ baseURL, key, model: candidates[ci], messages: mensajes, tools, signal: run.abort.signal, extraBody: this.cfg.env?.MOTOR_FORCE_FIRST_TOOL === '1' && run.stepNo === 1 && tools.length ? { tool_choice: 'required' } : undefined, firstByteMs: Number(this.cfg.env?.MOTOR_FIRST_BYTE_MS) || (this.colibri ? 900000 : 120000), idleMs: Number(this.cfg.env?.MOTOR_IDLE_MS) || (this.colibri ? 300000 : 120000) }, (ev) => {
             if (ev.t === 'reasoning' || ev.t === 'text') {
               if (!first) { first = true; msg.time.firstToken = Date.now(); this.bus.emit('session.step.first-token', base, loc); }
               open(ev.t);

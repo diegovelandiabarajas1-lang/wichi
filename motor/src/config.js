@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { newCredentialId } from './ids.js';
 import { isColibri, colibriModel } from './colibri.js';
+import { initProveedoresManager } from './proveedores.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const VERSION = '0.5.14';
@@ -108,24 +109,61 @@ export function nvidiaModels(nimBase) {
   }));
 }
 
-/** Modelos que ofrece el servidor: el catálogo de NVIDIA, o el único modelo cargado en Colibri (vacío mientras carga). */
-export function modelCatalog(cfg) {
+/** Instalación opcional del proveedores manager (se llama desde server.js tras crear vault y creds). */
+export let _proveedoresManager = null;
+export function setProveedoresManager(m) { _proveedoresManager = m; }
+
+/** Modelos que ofrece el servidor: catálogo de todos los proveedores activos, o Colibri si está activo. */
+export function modelCatalog(cfg, proveedoresManager = null) {
+  const pm = proveedoresManager || _proveedoresManager;
   if (cfg.backend === 'colibri') return cfg.defaultModel.id ? [colibriModel(cfg.defaultModel.id, cfg)] : [];
-  return nvidiaModels(cfg.nimBase);
+  if (pm) {
+    const modelos = [];
+    for (const p of pm.activos()) {
+      for (const m of p.modelos) {
+        modelos.push({
+          ...m,
+          settings: { baseURL: p.baseURL, provider: p.id },
+          proveedor: p.id,
+          proveedorNombre: p.nombre,
+        });
+      }
+    }
+    if (modelos.length) return modelos;
+  }
+  return nvidiaModels(cfg.nimBase).map((m) => ({ ...m, proveedor: 'nvidia', proveedorNombre: 'NVIDIA NIM' }));
 }
 
-export function providers(cfg, creds) {
-  if (cfg.backend === 'colibri') {
-    return [{ id: 'colibri', integrationID: 'colibri', name: 'Colibri (local)', activation: 'enabled', package: '@opencode/ai/providers/openai-compatible', settings: { baseURL: cfg.nimBase } }];
+/** Proveedores disponibles para configuración en Ajustes. */
+export function proveedoresLista(cfg, creds, proveedoresManager = null) {
+  const pm = proveedoresManager || _proveedoresManager;
+  if (!pm) {
+    return [
+      {
+        id: 'nvidia',
+        integrationID: 'nvidia',
+        name: 'Nvidia',
+        activation: creds.has('nvidia') ? 'enabled' : 'auto',
+        package: '@opencode/ai/providers/openai-compatible',
+        settings: { baseURL: cfg.nimBase },
+      },
+    ];
   }
-  return [
-    {
-      id: 'nvidia',
-      integrationID: 'nvidia',
-      name: 'Nvidia',
-      activation: creds.has('nvidia') ? 'enabled' : 'auto',
-      package: '@opencode/ai/providers/openai-compatible',
-      settings: { baseURL: cfg.nimBase },
-    },
-  ];
+  return pm.listar().map((p) => ({
+    id: p.id,
+    integrationID: `proveedor_${p.id}`,
+    name: p.nombre,
+    activation: p.activado ? 'enabled' : 'disabled',
+    package: '@opencode/ai/providers/openai-compatible',
+    settings: { baseURL: p.baseURL },
+    descripcion: p.descripcion,
+    modelos: p.modelos,
+    confianza: p.confianza,
+    tieneKey: p.tieneKey,
+  }));
+}
+
+/** Proveedores disponibles (compatibilidad con la API anterior). */
+export function providers(cfg, creds, proveedoresManager = null) {
+  return proveedoresLista(cfg, creds, proveedoresManager);
 }

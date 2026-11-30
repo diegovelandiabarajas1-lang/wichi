@@ -7,7 +7,7 @@ using Wichi.Core.Services;
 
 namespace Wichi.Core;
 
-public enum AppScreen { Connect, Setup, Home, Chat, History, Settings, LocalStack, Usage, Vault, Proyectos, Account, Mode, LocalChoice, CloudChoice, Vps, Perfil }
+public enum AppScreen { Connect, Setup, Home, Chat, History, Settings, LocalStack, Usage, Vault, Proyectos, Account, Mode, LocalChoice, CloudChoice, Vps, Perfil, ProveedoresModelos }
 
 /// <summary>Avisos de escritorio (cuando el agente termina o pide permiso). Lo implementa la app.</summary>
 public interface INotifier
@@ -208,6 +208,10 @@ public sealed partial class AppController : ObservableObject
     [ObservableProperty] private string _tokensLine = "";
     public ObservableCollection<PermissionReq> Permissions { get; } = new();
     [ObservableProperty] private List<ModelInfo> _models = new();
+    /// <summary>Proveedores de modelos configurados en el servidor (para GUI de escritorio).</summary>
+    [ObservableProperty] private List<ProveedorInfo> _proveedores = new();
+    /// <summary>Modelo por defecto seleccionado para cada proveedor (clave = proveedorId, valor = modeloId).</summary>
+    [ObservableProperty] private Dictionary<string, string?> _modeloPorDefecto = new();
     [ObservableProperty] private List<(string Name, string Desc)> _commands = new();
     public ObservableCollection<Attachment> Attachments { get; } = new();
     [ObservableProperty] private bool _notificationsEnabled;
@@ -1649,10 +1653,108 @@ public sealed partial class AppController : ObservableObject
         await RefreshChatAsync(sid);
     }
 
+    // ───────── Proveedores de modelos (GUI de escritorio: Windows, macOS, Linux — NO en APK) ─────────
+    /// <summary>Carga los proveedores de modelos desde el servidor.</summary>
+    public async Task LoadProveedoresAsync()
+    {
+        var a = Api; if (a == null) return;
+        try
+        {
+            var r = await a.GetAsync("/api/wichi/proveedores");
+            var arr = r?["data"]?["proveedores"] as JsonArray ?? new();
+            Proveedores = arr.Objects().Select(o => new ProveedorInfo(
+                o.Str("id"), o.Str("nombre"), o.Str("baseURL"), o.Str("descripcion"),
+                o.Bool("activado"), o.Str("confianza"), o.Str("modeloPorDefecto"), o.Bool("tieneKey")
+            )).ToList();
+            ModeloPorDefecto = Proveedores.ToDictionary(p => p.Id, p => p.ModeloPorDefecto);
+        }
+        catch { /* servidor sin proveedores: lista vacía */ }
+    }
+
+    /// <summary>Actualiza un proveedor (nombre, baseURL, descripcion, key, modelos, activado, confianza).</summary>
+    public async Task ActualizarProveedorAsync(string id, string nombre, string baseURL, string? descripcion, string? key, bool activado, string confianza)
+    {
+        var a = Api; if (a == null) return;
+        try
+        {
+            var body = new JsonObject
+            {
+                ["nombre"] = nombre,
+                ["baseURL"] = baseURL,
+                ["descripcion"] = descripcion ?? "",
+                ["activado"] = activado,
+                ["confianza"] = confianza,
+            };
+            if (key != null && key.Length > 0) body["key"] = key;
+            await a.CallAsync("PUT", $"/api/wichi/proveedor/{id}", body);
+            await LoadProveedoresAsync();
+        }
+        catch (Exception e) { Fail(e); }
+    }
+
+    /// <summary>Elimina un proveedor.</summary>
+    public async Task EliminarProveedorAsync(string id)
+    {
+        var a = Api; if (a == null) return;
+        try
+        {
+            await a.DeleteAsync($"/api/wichi/proveedor/{id}");
+            await LoadProveedoresAsync();
+        }
+        catch (Exception e) { Fail(e); }
+    }
+
+    /// <summary>Activa o desactiva un proveedor.</summary>
+    public async Task ActivarProveedorAsync(string id, bool activado)
+    {
+        var a = Api; if (a == null) return;
+        try
+        {
+            await a.CallAsync("PUT", $"/api/wichi/proveedor/{id}/activar", new JsonObject { ["activado"] = activado });
+            await LoadProveedoresAsync();
+        }
+        catch (Exception e) { Fail(e); }
+    }
+
+    /// <summary>Establece el modelo por defecto de un proveedor (qué modelo responde de esa API).</summary>
+    public async Task EstablecerModeloPorDefectoAsync(string proveedorId, string? modeloId)
+    {
+        var a = Api; if (a == null) return;
+        try
+        {
+            await a.CallAsync("PUT", $"/api/wichi/proveedor/{proveedorId}/modelo-por-defecto", new JsonObject { ["modeloId"] = modeloId });
+            var p = Proveedores.FirstOrDefault(x => x.Id == proveedorId);
+            if (p != null) p.ModeloPorDefecto = modeloId;
+            ModeloPorDefecto[proveedorId] = modeloId;
+        }
+        catch (Exception e) { Fail(e); }
+    }
+
     private static string ToolKey(JsonObject d)
     {
         foreach (var k in new[] { "callID", "toolCallID", "id", "toolID" }) { var v = d.Str(k); if (v.Length > 0) return v; }
         return d.Str("assistantMessageID") + ":" + d.Long("ordinal");
+    }
+}
+
+/// <summary>Información de un proveedor de modelos para la GUI de escritorio.</summary>
+public sealed class ProveedorInfo
+{
+    public string Id { get; }
+    public string Nombre { get; }
+    public string BaseUrl { get; }
+    public string Descripcion { get; }
+    public bool Activado { get; }
+    public string Confianza { get; }
+    public string? ModeloPorDefecto { get; set; }
+    public bool TieneKey { get; }
+    /// <summary>Modelos disponibles (id, nombre, descripción). Se llena desde el servidor.</summary>
+    public List<(string Id, string Nombre, string Descripcion)> Modelos { get; set; } = new();
+
+    public ProveedorInfo(string id, string nombre, string baseURL, string descripcion, bool activado, string confianza, string? modeloPorDefecto, bool tieneKey)
+    {
+        Id = id; Nombre = nombre; BaseUrl = baseURL; Descripcion = descripcion;
+        Activado = activado; Confianza = confianza; ModeloPorDefecto = modeloPorDefecto; TieneKey = tieneKey;
     }
 }
 

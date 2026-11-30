@@ -28,6 +28,7 @@ import { IntegrationManager } from './integrations/index.js';
 import { terminales } from './terminal.js';
 import { despliegues } from './despliegue.js';
 import { modoNocturno } from './modonoc.js';
+import { initProveedoresManager, setProveedoresManager } from './proveedores.js';
 
 class HttpError extends Error {
   constructor(status, body) {
@@ -70,7 +71,9 @@ export function createMotor(cfg) {
   const colibri = cfg.backend === 'colibri' ? new Colibri(cfg) : null;
   const perfil = new Perfil(cfg.dataDir);
   const integraciones = new IntegrationManager();
-  const runner = new Runner({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil, integraciones });
+  const pm = initProveedoresManager(cfg.dataDir, vault, creds);
+  setProveedoresManager(pm);
+  const runner = new Runner({ cfg, store, creds, perms, mcp, bus, audit, colibri, perfil, integraciones, proveedores: pm });
   const failures = new Map(); // ip -> {n, until}
   const loginsPermitidos = parseLogins(cfg.env?.MOTOR_TS_LOGINS);
   const started = Date.now();
@@ -78,7 +81,7 @@ export function createMotor(cfg) {
 
   const dirOf = (q) => q.get('location[directory]') || cfg.workdir;
   const locOf = (q) => ({ location: { directory: dirOf(q) } });
-  const models = () => modelCatalog(cfg);
+  const models = () => modelCatalog(cfg, pm);
   /** Carpeta real sobre la que operan los archivos: la pedida si cae dentro del directorio de trabajo, si no éste. */
   const fsRoot = (q) => {
     const d = q.get('location[directory]');
@@ -339,17 +342,49 @@ export function createMotor(cfg) {
   });
 
   // ── Modelos, proveedores e integración ──
-  route('GET', '/api/model', ({ q }) => ({ ...locOf(q), data: models() }));
+  route('GET', '/api/model', ({ q }) => ({ ...locOf(q), data: models(cfg, pm) }));
   route('GET', '/api/model/default', ({ q }) => {
-    const m = models().find((x) => x.id === cfg.defaultModel.id) ?? models()[0];
+    const m = models(cfg, pm).find((x) => x.id === cfg.defaultModel.id) ?? models(cfg, pm)[0];
     if (!m) throw new HttpError(503, { _tag: 'ModelLoadingError', message: 'Colibri aún está cargando el modelo' + (colibri?.lastError ? ' (' + colibri.lastError + ')' : '') });
     return { ...locOf(q), data: m };
   });
-  route('GET', '/api/provider', ({ q }) => ({ ...locOf(q), data: providers(cfg, creds) }));
+  route('GET', '/api/provider', ({ q }) => ({ ...locOf(q), data: providers(cfg, creds, pm) }));
   route('GET', '/api/provider/{id}', ({ params, q }) => {
-    const p = providers(cfg, creds).find((x) => x.id === params.id);
+    const p = providers(cfg, creds, pm).find((x) => x.id === params.id);
     if (!p) throw new HttpError(404, { _tag: 'ProviderNotFoundError', message: `Provider not found: ${params.id}` });
     return { ...locOf(q), data: p };
+  });
+
+  // ── Configuración de proveedores de modelos (multi-proveedor) ──
+  route('GET', '/api/wichi/proveedores', () => ({ data: { proveedores: pm.listar() } }));
+  route('GET', '/api/wichi/proveedor/{id}', ({ params }) => {
+    const p = pm.obtener(params.id);
+    if (!p) throw new HttpError(404, { _tag: 'NotFoundError', message: `Proveedor "${params.id}" no existe` });
+    return { data: { proveedor: { ...p, tieneKey: pm.listar().find((x) => x.id === params.id)?.tieneKey } } };
+  });
+  route('PUT', '/api/wichi/proveedor/{id}', async ({ params, body }) => {
+    if (!body || typeof body !== 'object') throw badRequest('Cuerpo requerido');
+    const p = await pm.agregarOActualizar({ id: params.id, ...body });
+    return { data: { proveedor: p } };
+  });
+  route('DELETE', '/api/wichi/proveedor/{id}', async ({ params }) => {
+    const r = await pm.eliminar(params.id);
+    return { data: r };
+  });
+  route('PUT', '/api/wichi/proveedor/{id}/activar', async ({ params, body }) => {
+    if (typeof body?.activado !== 'boolean') throw badRequest('Falta «activado» (true o false)');
+    const r = await pm.activar(params.id, body.activado);
+    return { data: r };
+  });
+  route('PUT', '/api/wichi/proveedor/{id}/modelo-por-defecto', async ({ params, body }) => {
+    if (!body || typeof body !== 'object') throw badRequest('Cuerpo requerido');
+    if (typeof body.modeloId !== 'string' && body.modeloId !== null) throw badRequest('Falta «modeloId» (string o null)');
+    const r = await pm.establecerModeloPorDefecto(params.id, body.modeloId);
+    return { data: r };
+  });
+  route('GET', '/api/wichi/proveedor/{id}/modelo-por-defecto', ({ params }) => {
+    const r = pm.obtenerModeloPorDefecto(params.id);
+    return { data: { proveedorId: params.id, modeloPorDefecto: r } };
   });
   const integration = () => (cfg.backend === 'colibri' ? { id: 'colibri', name: 'Colibri (local)', methods: [], connections: [] } : { id: 'nvidia', name: 'Nvidia', methods: [{ type: 'key' }, { type: 'env', names: ['NVIDIA_API_KEY'] }], connections: creds.connections('nvidia') });
   route('GET', '/api/integration', ({ q }) => ({ ...locOf(q), data: [integration()] }));
