@@ -25,6 +25,7 @@ import { ipCliente, rechazoPorUsuario, parseLogins } from './identidad.js';
 import { addRoutes } from './routes2.js';
 import { Perfil, AGENTES_BASE, HERRAMIENTAS } from './perfil.js';
 import { IntegrationManager } from './integrations/index.js';
+import { terminales } from './terminal.js';
 
 class HttpError extends Error {
   constructor(status, body) {
@@ -402,6 +403,37 @@ export function createMotor(cfg) {
     if (p.integraciones) delete p.integraciones[params.nombre];
     perfil.set(p);
     return { data: { perfil: p } };
+  });
+
+  // ── Terminales persistentes (acceso desde apps del ecosistema) ──
+  route('POST', '/api/wichi/terminal/start', ({ body }) => {
+    if (!body || typeof body !== 'object') throw badRequest('Cuerpo requerido');
+    const id = String(body.id ?? '');
+    if (!id) throw badRequest('Falta «id»');
+    const workdir = body.workdir ? String(body.workdir) : cfg.workdir;
+    const env = body.env && typeof body.env === 'object' ? body.env : {};
+    const t = terminales.crear(id, workdir, env);
+    return { data: { id: t.id, workdir: t.workdir, creado: t.created } };
+  });
+  route('POST', '/api/wichi/terminal/{id}/send', async ({ params, body }) => {
+    const t = terminales.obtener(params.id);
+    if (!body || typeof body.comando !== 'string') throw badRequest('Falta «comando»');
+    const salida = await t.ejecutar(body.comando);
+    return { data: { id: params.id, salida, trabajo: t.workdir } };
+  });
+  route('GET', '/api/wichi/terminal/{id}/read', ({ params }) => {
+    const t = terminales.obtener(params.id);
+    const salida = t.leer();
+    return { data: { id: params.id, salida } };
+  });
+  route('DELETE', '/api/wichi/terminal/{id}/close', ({ params }) => {
+    terminales.cerrar(params.id);
+    return { data: { id: params.id, cerrado: true } };
+  });
+  route('GET', '/api/wichi/terminal/list', () => ({ data: { terminales: terminales.listar() } }));
+  route('GET', '/api/wichi/terminal/{id}', ({ params }) => {
+    const t = terminales.obtener(params.id);
+    return { data: { id: t.id, vivo: t.estaVivo(), cerrado: t.closed, creado: t.created, ultimaActividad: t.lastActivity, workdir: t.workdir } };
   });
   route('GET', '/api/wichi/memoria', () => ({ data: perfil.notas() }));
   route('POST', '/api/wichi/memoria', ({ body }) => {

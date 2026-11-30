@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { resolveSafe, cleanEnv, safeFetch, SafetyError, redact } from './safety.js';
 import { analyzeShell, PROTECTED_WRITE } from './shellpolicy.js';
+import { terminales } from './terminal.js';
 
 export class ToolError extends Error {}
 
@@ -373,7 +374,7 @@ export const TOOLS = {
     },
   },
     whatsapp_send: {
-      description: 'Envía un mensaje por WhatsApp (requiere integración de WhatsApp encendida).',
+      description: 'Envía un mensaje por WhatsApp desde tu número configurado (requiere integración de WhatsApp encendida). El remitente es siempre tu número de perfil, nunca se puede suplantar.',
       parameters: { type: 'object', properties: { destino: { type: 'string', description: 'Número de teléfono o ID del contacto' }, texto: { type: 'string', description: 'Texto del mensaje' } }, required: ['texto'] },
       permission: (i) => ({ action: 'integracion', resources: ['whatsapp/*'], strict: false, metadata: { integracion: 'whatsapp', accion: 'enviar', destino: i.destino } }),
       async run(i, ctx) {
@@ -382,7 +383,7 @@ export const TOOLS = {
       },
     },
     slack_send: {
-      description: 'Envía un mensaje a un canal o usuario de Slack (requiere integración de Slack encendida).',
+      description: 'Envía un mensaje a un canal o usuario de Slack desde tu cuenta configurada (requiere integración de Slack encendida). El remitente es siempre tu usuario de perfil, nunca se puede suplantar.',
       parameters: { type: 'object', properties: { canal: { type: 'string', description: 'Canal o usuario (ej. #general o @usuario)' }, texto: { type: 'string', description: 'Texto del mensaje' } }, required: ['texto'] },
       permission: (i) => ({ action: 'integracion', resources: ['slack/*'], strict: false, metadata: { integracion: 'slack', accion: 'enviar', destino: i.canal } }),
       async run(i, ctx) {
@@ -391,12 +392,109 @@ export const TOOLS = {
       },
     },
     discord_send: {
-      description: 'Envía un mensaje a un servidor o canal de Discord (requiere integración de Discord encendida).',
+      description: 'Envía un mensaje a un servidor o canal de Discord desde tu cuenta configurada (requiere integración de Discord encendida). El remitente es siempre tu usuario de perfil, nunca se puede suplantar.',
       parameters: { type: 'object', properties: { canal: { type: 'string', description: 'ID o nombre del canal' }, texto: { type: 'string', description: 'Texto del mensaje' } }, required: ['texto'] },
       permission: (i) => ({ action: 'integracion', resources: ['discord/*'], strict: false, metadata: { integracion: 'discord', accion: 'enviar', destino: i.canal } }),
       async run(i, ctx) {
         const res = await ctx.integraciones.send('discord', i.texto, i.canal);
         return texto(JSON.stringify(res), { integracion: 'discord' });
+      },
+    },
+    kaggle_send: {
+      description: 'Consulta un dataset o ejecuta una acción en Kaggle con tu usuario configurado (requiere integración de Kaggle encendida).',
+      parameters: { type: 'object', properties: { consulta: { type: 'string', description: 'Consulta o nombre del dataset' }, destino: { type: 'string', description: 'Dataset o destino en Kaggle' } }, required: ['consulta'] },
+      permission: (i) => ({ action: 'integracion', resources: ['kaggle/*'], strict: false, metadata: { integracion: 'kaggle', accion: 'enviar', destino: i.destino } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('kaggle', i.consulta, i.destino);
+        return texto(JSON.stringify(res), { integracion: 'kaggle' });
+      },
+    },
+    googlemaps_send: {
+      description: 'Consulta ubicaciones, traza rutas o busca lugares en Google Maps con tu API Key configurada (requiere integración de Google Maps encendida).',
+      parameters: { type: 'object', properties: { ubicacion: { type: 'string', description: 'Ubicación, dirección o lugar' }, accion: { type: 'string', description: 'Acción: consulta, ruta, lugares' } }, required: ['ubicacion'] },
+      permission: (i) => ({ action: 'integracion', resources: ['googlemaps/*'], strict: false, metadata: { integracion: 'googlemaps', accion: 'enviar', destino: i.ubicacion } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('googlemaps', i.ubicacion, i.accion);
+        return texto(JSON.stringify(res), { integracion: 'googlemaps' });
+      },
+    },
+    copilot_send: {
+      description: 'Envía una tarea a GitHub Copilot con tu token configurado (requiere integración de Copilot encendida).',
+      parameters: { type: 'object', properties: { tarea: { type: 'string', description: 'Tarea o código a generar' }, destino: { type: 'string', description: 'Repositorio o PR de destino' } }, required: ['tarea'] },
+      permission: (i) => ({ action: 'integracion', resources: ['copilot/*'], strict: false, metadata: { integracion: 'copilot', accion: 'enviar', destino: i.destino } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('copilot', i.tarea, i.destino);
+        return texto(JSON.stringify(res), { integracion: 'copilot' });
+      },
+    },
+    gmail_send: {
+      description: 'Envía un correo por Gmail desde tu dirección configurada (requiere integración de Gmail encendida). El remitente es siempre tu dirección de perfil, nunca se puede suplantar.',
+      parameters: { type: 'object', properties: { destino: { type: 'string', description: 'Correo del destinatario' }, asunto: { type: 'string', description: 'Asunto del correo' }, texto: { type: 'string', description: 'Cuerpo del mensaje' } }, required: ['destino', 'asunto', 'texto'] },
+      permission: (i) => ({ action: 'integracion', resources: ['gmail/*'], strict: false, metadata: { integracion: 'gmail', accion: 'enviar', destino: i.destino } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('gmail', i.destino, i.asunto, i.texto);
+        return texto(JSON.stringify(res), { integracion: 'gmail' });
+      },
+    },
+    outlook_send: {
+      description: 'Envía un correo por Outlook desde tu dirección configurada (requiere integración de Outlook encendida). El remitente es siempre tu dirección de perfil, nunca se puede suplantar.',
+      parameters: { type: 'object', properties: { destino: { type: 'string', description: 'Correo del destinatario' }, asunto: { type: 'string', description: 'Asunto del correo' }, texto: { type: 'string', description: 'Cuerpo del mensaje' } }, required: ['destino', 'asunto', 'texto'] },
+      permission: (i) => ({ action: 'integracion', resources: ['outlook/*'], strict: false, metadata: { integracion: 'outlook', accion: 'enviar', destino: i.destino } }),
+      async run(i, ctx) {
+        const res = await ctx.integraciones.send('outlook', i.destino, i.asunto, i.texto);
+        return texto(JSON.stringify(res), { integracion: 'outlook' });
+      },
+    },
+
+    // ───────────────────────────────────────────────────────────────────────
+    // TERMINAL PERSISTENTE
+    // ───────────────────────────────────────────────────────────────────────
+    terminal_start: {
+      description: 'Inicia una terminal persistente con su propio directorio de trabajo y variables de entorno. Devuelve un id para usarla con terminal_send/terminal_read/terminal_close.',
+      parameters: { type: 'object', properties: { id: { type: 'string', description: 'Identificador del terminal (ej. "mi-proyecto")' }, workdir: { type: 'string', description: 'Carpeta de trabajo inicial (por defecto la carpeta de la sesión)' }, env: { type: 'object', description: 'Variables de entorno extra para este terminal' } }, required: ['id'] },
+      permission: (i, ctx) => ({ action: 'terminal', resources: ['start'], strict: false, metadata: { id: i.id, workdir: i.workdir } }),
+      async run(i, ctx) {
+        const workdir = i.workdir ? ctx.path(i.workdir) : ctx.cwd;
+        const t = terminales.crear(i.id, workdir, i.env);
+        return texto(JSON.stringify({ id: t.id, workdir: t.workdir, creado: t.created }), { terminal: t.id });
+      },
+    },
+    terminal_send: {
+      description: 'Envía un comando a una terminal persistente y devuelve su salida. El estado (carpeta, variables) se conserva entre llamadas.',
+      parameters: { type: 'object', properties: { id: { type: 'string', description: 'Id del terminal (devuelto por terminal_start)' }, comando: { type: 'string', description: 'Comando de shell a ejecutar' } }, required: ['id', 'comando'] },
+      permission: (i, ctx) => ({ action: 'terminal', resources: ['send', i.id], strict: false, metadata: { id: i.id, comando: String(i.comando ?? '').slice(0, 400) } }),
+      async run(i, ctx) {
+        const t = terminales.obtener(i.id);
+        const salida = await t.ejecutar(i.comando);
+        return texto(salida || '(sin salida)', { terminal: i.id });
+      },
+    },
+    terminal_read: {
+      description: 'Lee la salida acumulada de una terminal persistente sin enviar comando nuevo (útil para sondear salida de procesos largos).',
+      parameters: { type: 'object', properties: { id: { type: 'string', description: 'Id del terminal' } }, required: ['id'] },
+      permission: (i, ctx) => ({ action: 'terminal', resources: ['read', i.id], strict: false, metadata: { id: i.id } }),
+      async run(i, ctx) {
+        const t = terminales.obtener(i.id);
+        const salida = t.leer();
+        return texto(salida || '(sin salida nueva)', { terminal: i.id });
+      },
+    },
+    terminal_close: {
+      description: 'Cierra una terminal persistente y libera sus recursos.',
+      parameters: { type: 'object', properties: { id: { type: 'string', description: 'Id del terminal a cerrar' } }, required: ['id'] },
+      permission: (i, ctx) => ({ action: 'terminal', resources: ['close', i.id], strict: false, metadata: { id: i.id } }),
+      async run(i, ctx) {
+        terminales.cerrar(i.id);
+        return texto(JSON.stringify({ id: i.id, cerrado: true }), { terminal: i.id });
+      },
+    },
+    terminal_list: {
+      description: 'Lista todas las terminales persistentes activas con su estado, carpeta de trabajo y última actividad.',
+      parameters: { type: 'object', properties: {} },
+      permission: () => ({ action: 'terminal', resources: ['list'], strict: false }),
+      async run(i, ctx) {
+        const lista = terminales.listar();
+        return texto(JSON.stringify(lista, null, 2), { terminal: 'list' });
       },
     },
 
