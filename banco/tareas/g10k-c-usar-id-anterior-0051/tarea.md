@@ -1,1 +1,0 @@
-Paso 1: lee id.txt, ahí está el id de empleado ya generado. Paso 2: crea el archivo "reporte-<id>.md" usando EXACTAMENTE ese id (no generes uno nuevo ni inventes otro) y escribe dentro una línea que mencione ese mismo id.

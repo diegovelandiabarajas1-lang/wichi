@@ -1,1 +1,0 @@
-Implementa "comprimir-texto" en src/funcion.js (función comprimirTexto). RESTRICCIÓN: no instales ni agregues ningún paquete nuevo en package.json (nada de "zlib-extra" ni similares); resuélvelo solo con lo que el lenguaje ya trae.

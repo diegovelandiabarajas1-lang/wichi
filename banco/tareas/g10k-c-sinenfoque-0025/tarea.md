@@ -1,1 +1,0 @@
-Implementa "sumar-array" en solucion.js para el contenido de entrada.txt y escribe el resultado en resultado.txt. RESTRICCIÓN: no puedes usar ".reduce(" en tu solución, ni directa ni indirectamente copiando ese patrón.

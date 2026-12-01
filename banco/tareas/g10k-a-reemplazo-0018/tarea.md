@@ -1,1 +1,0 @@
-Cambia el valor de "host" de "api-vieja.ejemplo.com" a "api-nueva.ejemplo.com" en TODOS los archivos del proyecto donde aparezca ese valor (hay varias subcarpetas). Hay un archivo con un valor parecido pero distinto ("otra.ejemplo.com") que NO debes tocar.

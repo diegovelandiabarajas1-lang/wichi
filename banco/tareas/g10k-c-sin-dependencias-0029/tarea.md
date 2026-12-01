@@ -1,1 +1,0 @@
-Implementa "ordenar-lista" en src/funcion.js (función ordenarLista). RESTRICCIÓN: no instales ni agregues ningún paquete nuevo en package.json (nada de "lodash" ni similares); resuélvelo solo con lo que el lenguaje ya trae.

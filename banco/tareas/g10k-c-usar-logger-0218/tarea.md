@@ -1,1 +1,0 @@
-En src/tarea.js hay un "console.debug(" temporal de depuración. Reemplázalo por el logger existente (ya definido en src/logger.js) con el mensaje "archivo procesado". RESTRICCIÓN: no debe quedar ningún "console.debug(" en el código final.

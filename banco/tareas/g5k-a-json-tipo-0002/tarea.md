@@ -1,1 +1,0 @@
-Las pruebas fallan. app.js es correcto y config.json es JSON sintácticamente válido, pero uno de sus campos tiene el TIPO de dato equivocado (por ejemplo texto en vez de booleano, o en vez de número/arreglo), y app.js no lo valida. Corrige el TIPO del campo en config.json (sin tocar app.js ni la prueba) y confirma corriendo las pruebas.

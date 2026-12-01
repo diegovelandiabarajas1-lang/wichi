@@ -1,1 +1,0 @@
-Estos archivos "img_N.txt" tienen números salteados. Renómbralos para que queden numerados consecutivamente desde 01 (dos cifras), respetando el orden ascendente de su número actual (el de número más chico debe terminar siendo _01, el siguiente _02, etc.). No cambies el contenido de ningún archivo.

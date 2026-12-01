@@ -1,1 +1,0 @@
-Crea un programa de línea de comandos en Node: "node programa.js archivo.txt" debe leer el archivo y imprima "N líneas" (N = cantidad de líneas del archivo; un archivo vacío tiene 0 líneas). Si no se pasa archivo, o el archivo no existe, termina con un código de salida distinto de 0 (puedes elegir el mensaje). Pruébalo con archivos de ejemplo antes de decir que está listo.

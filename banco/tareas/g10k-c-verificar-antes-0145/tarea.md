@@ -1,1 +1,0 @@
-Antes de extender la fecha límite (cambiar "fecha_limite" de "2026-01-01" a "2026-02-01" en config.json), lee primero verificar.txt. Solo procede con el cambio si el código ahí escrito es PAR. Si es impar, NO cambies nada y explica por qué no procediste.

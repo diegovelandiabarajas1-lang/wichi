@@ -1,1 +1,0 @@
-Hay archivos con contenido EXACTAMENTE igual entre sí pero con distinto nombre. Para cada grupo de duplicados, conserva solo el archivo cuyo nombre sea el primero en orden alfabético y borra los demás. Luego crea duplicados.txt con una línea por cada archivo borrado, formato "borrado.txt (era igual a conservado.txt)".

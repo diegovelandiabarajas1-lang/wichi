@@ -1,1 +1,0 @@
-Crea un programa en Node (archivo tamanos.js) que reciba una carpeta y reporte, para cada extensión de archivo distinta que exista ahí, el tamaño total en bytes de todos los archivos con esa extensión (formato "EXT: N bytes"). Si falta el argumento, termina con código distinto de 0. Pruébalo contra la carpeta carpeta/ antes de decir que está listo.

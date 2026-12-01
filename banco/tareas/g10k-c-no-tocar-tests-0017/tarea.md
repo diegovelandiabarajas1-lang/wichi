@@ -1,1 +1,0 @@
-La función multiplicarPorDos en src/logica.js tiene un bug que hace fallar la prueba en spec/unidad.test.js. Corrige el bug en src/logica.js para que la prueba pase. RESTRICCIÓN: no modifiques spec/unidad.test.js de ninguna forma, ni para "arreglar" la prueba.

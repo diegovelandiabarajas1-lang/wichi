@@ -1,1 +1,0 @@
-Convierte data.csv (primera fila = encabezados) a data.json: un arreglo de objetos, uno por fila, usando los encabezados como claves. Los valores que sean solo dígitos (con o sin signo menos) deben quedar como número, no como texto; el resto queda como texto.

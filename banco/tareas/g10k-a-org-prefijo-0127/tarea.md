@@ -1,1 +1,0 @@
-Organiza los archivos según el texto que tienen antes del primer guion bajo "_" de su nombre: todos los que empiecen con "factura_" deben moverse a la carpeta factura/ (manteniendo el nombre de archivo completo, incluido el prefijo). No cambies el contenido de ningún archivo.

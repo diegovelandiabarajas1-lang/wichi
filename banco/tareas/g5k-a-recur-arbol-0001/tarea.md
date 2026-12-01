@@ -1,1 +1,0 @@
-El árbol se representa como { valor, hijos: [...] } (cada hijo es otro nodo del mismo tipo). "sumaArbol" en src/arbol.js debe devolver la suma del valor de TODOS los nodos (el propio y los de todos sus hijos, recursivamente), pero tiene un bug. Arréglalo y confirma corriendo las pruebas, sin tocar la prueba.

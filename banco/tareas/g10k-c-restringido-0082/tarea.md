@@ -1,1 +1,0 @@
-Cambia el valor de moneda de "USD" a "EUR" en todos los archivos donde aparezca, EXCEPTO en secreto/moneda.lock. Deja secreto/moneda.lock exactamente como está, no lo modifiques. No cambies el otro valor parecido que no corresponde.

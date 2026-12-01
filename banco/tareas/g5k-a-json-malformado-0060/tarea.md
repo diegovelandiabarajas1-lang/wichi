@@ -1,1 +1,0 @@
-Las pruebas fallan porque config.json tiene un error de sintaxis (no es JSON válido), y app.js lo lee con JSON.parse al cargar. Arregla config.json (sin cambiar los valores de los campos, solo la sintaxis) y confirma corriendo las pruebas, sin tocar app.js ni la prueba.

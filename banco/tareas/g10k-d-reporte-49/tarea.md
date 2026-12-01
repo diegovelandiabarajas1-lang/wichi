@@ -1,1 +1,0 @@
-Crea un script de Bash (archivo reporte.sh) que reciba una carpeta como argumento y genere un reporte combinando la salida de varios pasos: la fecha actual, la cantidad de archivos en la carpeta, y el total de líneas no vacías sumando todos los archivos. Si falta el argumento, termina con código distinto de 0. Pruébalo contra la carpeta datos/ antes de decir que está listo.

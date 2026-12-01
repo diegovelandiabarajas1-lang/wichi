@@ -1,1 +1,0 @@
-En partes/ hay parte1.txt..parte5.txt. Crea completo.txt uniendo su contenido en orden numérico; antes de cada parte pon una línea separadora exacta "--- parteN ---" (N = número de esa parte), seguida del contenido tal cual, y una línea en blanco entre partes consecutivas.

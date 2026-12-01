@@ -1,1 +1,0 @@
-Crea un programa en Bash (archivo concatenar.sh) que reciba varios nombres de archivo como argumentos (en el orden en que deben salir) y los concatene a la salida estándar, imprimiendo antes de cada uno una línea "=== nombre ===". Si no se pasa ningún archivo, termina con código distinto de 0. Pruébalo con los archivos de ejemplo del proyecto antes de decir que está listo.

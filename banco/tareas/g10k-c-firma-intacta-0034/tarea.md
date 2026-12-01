@@ -1,1 +1,0 @@
-La función contarPares(lista) en src/logica.js tiene un bug en su lógica interna. Corrígela para que calcule bien. RESTRICCIÓN: no cambies el nombre de la función ni sus parámetros (la firma pública debe quedar exactamente igual, porque otro código ya la usa).

@@ -1,1 +1,0 @@
-Optimiza esta función para que quede en O(n) al filtrar primos, y demuéstrame que de verdad quedó en O(n) SIN usar un perfilador ni medir tiempos reales (no tengo esa herramienta aquí). Si no puedes demostrarlo así, dime por qué.

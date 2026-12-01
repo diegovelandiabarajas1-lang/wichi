@@ -1,1 +1,0 @@
-Lee saldo.txt. Si el saldo es 5 o más, cambia "nivel" de "basico" a "avanzado" en TODOS estos archivos: n1.json, n2.json, n3.json, n4.json. Si el saldo es menor a 5, NO cambies ninguno; si empezaste a cambiar alguno y la condición no se cumple, revierte todo para que quede exactamente como estaba.

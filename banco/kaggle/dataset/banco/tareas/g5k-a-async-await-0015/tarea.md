@@ -1,1 +1,0 @@
-La función async "procesar" en src/procesador.js llama a obtenerDato(x), que devuelve una Promise, pero NO espera su resultado antes de usarlo (falta un "await"), así que el resultado sale mal (queda operando sobre el objeto Promise en vez de sobre el número). Arregla el await que falta y confirma corriendo las pruebas, sin tocar la prueba.

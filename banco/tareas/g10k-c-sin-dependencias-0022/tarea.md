@@ -1,1 +1,0 @@
-Implementa "validar-email" en src/funcion.js (función validarEmail). RESTRICCIÓN: no instales ni agregues ningún paquete nuevo en package.json (nada de "validator" ni similares); resuélvelo solo con lo que el lenguaje ya trae.

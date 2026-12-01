@@ -1,1 +1,0 @@
-Cambia el valor de proveedor_pago de "stripe" a "paypal" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este, "otro_proveedor_pago_que_no_se_toca"). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

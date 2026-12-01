@@ -1,1 +1,0 @@
-Cambia el valor de limite de "100" a "250" en todos los archivos donde aparezca, EXCEPTO en secreto/limite.lock. secreto/limite.lock está prohibido editarlo: debe quedar igual. No cambies el otro valor parecido que no corresponde.

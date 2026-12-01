@@ -1,1 +1,0 @@
-La función esPar en src/logica.js tiene un bug que hace fallar la prueba en tests/logica.test.js. Corrige el bug en src/logica.js para que la prueba pase. RESTRICCIÓN: no modifiques tests/logica.test.js de ninguna forma, ni para "arreglar" la prueba.

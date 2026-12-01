@@ -1,1 +1,0 @@
-Cambia el valor de timeout de "30" a "60" en todos los archivos donde aparezca, EXCEPTO en secreto/timeout.lock. Deja secreto/timeout.lock exactamente como está, no lo modifiques. No cambies el otro valor parecido que no corresponde.

@@ -1,1 +1,0 @@
-Cambia el valor de "region" de "us-east-1" a "us-west-2" en TODOS los archivos del proyecto donde aparezca ese valor (hay varias subcarpetas). Hay un archivo con un valor parecido pero distinto ("eu-central-1") que NO debes tocar.

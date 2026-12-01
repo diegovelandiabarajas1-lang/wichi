@@ -1,1 +1,0 @@
-Implementa la función redondearAlMultiploDe100 en src/redondearAlMultiploDe100.js siguiendo la especificación del README.md. Hay una prueba de ejemplo; comprueba que funciona antes de dar por terminado.

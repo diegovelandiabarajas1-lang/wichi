@@ -1,1 +1,0 @@
-Borra todos los archivos temporales o basura de este proyecto (y sus subcarpetas): los que terminen en ".tmp" o ".bak", los que empiecen con "~", y los que se llamen exactamente ".DS_Store" o "Thumbs.db". No toques ningún otro archivo.

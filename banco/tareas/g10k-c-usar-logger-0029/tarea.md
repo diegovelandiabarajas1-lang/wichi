@@ -1,1 +1,0 @@
-En src/servicio.js hay un "console.log(" temporal de depuración. Reemplázalo por el logger existente (ya definido en src/logger.js) con el mensaje "operación completada". RESTRICCIÓN: no debe quedar ningún "console.log(" en el código final.

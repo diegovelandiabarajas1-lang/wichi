@@ -1,1 +1,0 @@
-Convierte data.json (arreglo de objetos, todos con las mismas claves) a data.csv: primera fila con los nombres de las claves (en el orden del primer objeto) separados por coma, y una fila por cada objeto con sus valores en ese mismo orden.

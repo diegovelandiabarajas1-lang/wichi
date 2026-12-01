@@ -1,1 +1,0 @@
-Implementa "formatear-fecha" en src/funcion.js (función formatearFecha). RESTRICCIÓN: no instales ni agregues ningún paquete nuevo en package.json (nada de "moment" ni similares); resuélvelo solo con lo que el lenguaje ya trae.

@@ -1,1 +1,0 @@
-Cambia el valor de clave_cache de "v1" a "v2" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este, "otro_clave_cache_que_no_se_toca"). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

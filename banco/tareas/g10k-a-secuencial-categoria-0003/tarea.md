@@ -1,1 +1,0 @@
-El texto antes del primer guion bajo indica la categoría de cada archivo (p. ej. "foto_", "doc_"). Dentro de cada categoría, renumera los archivos consecutivamente desde 01 (dos cifras) respetando el orden ascendente de su número actual; no mezcles las categorías entre sí.

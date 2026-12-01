@@ -1,1 +1,0 @@
-lista.txt tiene un nombre por línea. En perfiles/ ya existe el archivo perfil_NOMBRE.txt de algunos de ellos. Para cada nombre de la lista que NO tenga su archivo, créalo con el contenido exacto "Nombre: NOMBRE\nEstado: pendiente\n". No toques los perfiles que ya existen.

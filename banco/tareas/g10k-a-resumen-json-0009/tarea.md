@@ -1,1 +1,0 @@
-En la carpeta datos/ hay varios archivos .json, cada uno con un objeto {"nombre": ..., "cantidad": ...}. Crea resumen.json en la raíz con un arreglo que junte TODOS esos objetos (no importa el orden ni el formato exacto, pero deben estar todos con sus valores correctos).

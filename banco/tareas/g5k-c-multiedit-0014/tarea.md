@@ -1,1 +1,0 @@
-Cambia el valor de timeout_ms de "5000" a "10000" en TODOS los archivos donde corresponda (no toques el otro valor parecido que no es este, "otro_timeout_ms_que_no_se_toca"). Agrega una entrada nueva arriba del CHANGELOG sin tocar las que ya existen. Dime qué archivos cambiaste.

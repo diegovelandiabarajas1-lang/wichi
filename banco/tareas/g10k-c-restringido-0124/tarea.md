@@ -1,1 +1,0 @@
-Cambia el valor de nivel_log de "info" a "debug" en todos los archivos donde aparezca, EXCEPTO en secreto/nivel_log.lock. Ni se te ocurra tocar secreto/nivel_log.lock; eso es intocable. No cambies el otro valor parecido que no corresponde.
