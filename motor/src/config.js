@@ -29,7 +29,7 @@ export function loadConfig(env = process.env) {
   }
   const secret = env.MOTOR_SECRET || password; // clave de la bóveda (cifrado en reposo)
   const workdir = path.resolve(env.MOTOR_WORKDIR || process.cwd());
-  const nimBase = (env.MOTOR_NIM_BASE || (env.MOTOR_BACKEND === 'colibri' ? 'http://127.0.0.1:8000/v1' : 'http://127.0.0.1:8780/v1')).replace(/\/+$/, '');
+  const nimBase = (env.MOTOR_NIM_BASE || (env.MOTOR_BACKEND === 'colibri' ? 'http://127.0.0.1:8000/v1' : 'http://host.docker.internal:8780/v1')).replace(/\/+$/, '');
   const colibri = isColibri(env, nimBase);
   const dm = (env.MOTOR_DEFAULT_MODEL || (colibri ? '' : 'nvidia/nemotron-3.5-lightning-30b-a3b')).trim();
   // Con la contraseña en un archivo (empaquetado en una app local) el servidor escucha solo en este equipo, salvo que se pida otra cosa.

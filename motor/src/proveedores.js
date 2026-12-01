@@ -19,7 +19,7 @@ const DEFAULT_PROVEEDORES = [
   {
     id: 'nvidia',
     nombre: 'NVIDIA NIM',
-    baseURL: 'http://127.0.0.1:8780/v1',
+    baseURL: 'http://host.docker.internal:8780/v1',
     key: '',
     descripcion: 'Pasarela NIM local: modelos abiertos de NVIDIA en tu propio equipo. Ideal para privacidad y cero costo por token.',
     modelos: [

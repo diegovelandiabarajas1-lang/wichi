@@ -701,6 +701,16 @@ public sealed class LocalStack
 
     public async Task<string?> StartContainerAsync()
     {
+        // Si el contenedor existe pero tiene configuración antigua (NIM en la nube en lugar de local),
+        // lo recrea automáticamente con los parámetros correctos. Así el usuario nunca tiene que hacer nada manual.
+        var envCheck = await RunAsync(DockerExe ?? "docker", new[] { "inspect", "--format", "{{json .Config.Env}}", ContainerName }, 10_000);
+        if (envCheck.code == 0 && !envCheck.output.Contains("MOTOR_NIM_BASE=http://host.docker.internal:8780/v1"))
+        {
+            var recreando = await StopContainerAsync();
+            if (recreando != null) return recreando;
+            var creado = await CreateContainerAsync();
+            if (creado != null) return creado;
+        }
         var r = await RunAsync(DockerExe ?? "docker", new[] { "start", ContainerName }, 30_000);
         return r.code == 0 ? null : "No pude encender el contenedor: " + r.output.Trim();
     }
@@ -740,7 +750,7 @@ public sealed class LocalStack
         {
             // Solo este equipo: sin "127.0.0.1:" delante, Docker publica en 0.0.0.0 (toda la LAN y la red de Tailscale), igual que si no hubiera contraseña.
             "create", "--name", ContainerName, "-p", $"127.0.0.1:{ServerPort}:4097", "-v", "wichi-motor-data:/data", "-v", WorkspaceDir + ":/workspace",
-            "-e", "MOTOR_PASSWORD=" + pw, "-e", "MOTOR_NIM_BASE=https://integrate.api.nvidia.com/v1", "--add-host", "host.docker.internal:host-gateway", "--restart", "unless-stopped",
+            "-e", "MOTOR_PASSWORD=" + pw, "-e", "MOTOR_NIM_BASE=http://host.docker.internal:8780/v1", "--add-host", "host.docker.internal:host-gateway", "--restart", "unless-stopped",
         }.Concat(extra).Append("wichi-motor"), 120_000);
         return r.code == 0 ? null : "No pude crear el contenedor: " + r.output.Trim();
     }
