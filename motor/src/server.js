@@ -503,6 +503,54 @@ export function createMotor(cfg) {
     despliegues.destruir(params.id);
     return { data: { id: params.id, destruido: true } };
   });
+  // ── Escritorio virtual (Pantalla) — control integrado desde la app de escritorio ──
+  route('POST', '/api/wichi/pantalla/captura', async ({ body }) => {
+    const { signal } = body || {};
+    const ctx = { session: { id: body?.sesion } };
+    const r = await mcp.call('pantalla', 'pantalla_captura', {}, signal, ctx);
+    const img = r.content?.[0];
+    if (img?.type === 'image' && img.data) {
+      return { data: { imagen: `data:${img.mimeType};base64,${img.data}` }, mimeType: img.mimeType };
+    }
+    return { data: { error: 'No se pudo capturar la pantalla' } };
+  });
+  route('POST', '/api/wichi/pantalla/clic', async ({ body }) => {
+    if (!body) throw badRequest('Cuerpo requerido');
+    const { x, y } = body;
+    if (typeof x !== 'number' || typeof y !== 'number') throw badRequest('Faltan coordenadas x, y');
+    const r = await mcp.call('pantalla', 'pantalla_clic', { x, y });
+    return { data: r.content?.[0]?.text ?? 'Clic enviado' };
+  });
+  route('POST', '/api/wichi/pantalla/escribir', async ({ body }) => {
+    if (!body) throw badRequest('Cuerpo requerido');
+    const { texto } = body;
+    if (!texto) throw badRequest('Falta «texto»');
+    const r = await mcp.call('pantalla', 'pantalla_escribir', { texto });
+    return { data: r.content?.[0]?.text ?? 'Texto enviado' };
+  });
+  route('POST', '/api/wichi/pantalla/tecla', async ({ body }) => {
+    if (!body) throw badRequest('Cuerpo requerido');
+    const { tecla } = body;
+    if (!tecla) throw badRequest('Falta «tecla»');
+    const r = await mcp.call('pantalla', 'pantalla_tecla', { tecla });
+    return { data: r.content?.[0]?.text ?? 'Tecla enviada' };
+  });
+  route('POST', '/api/wichi/pantalla/leer_pagina', async ({ body }) => {
+    if (!body) throw badRequest('Cuerpo requerido');
+    const { maximo } = body;
+    const r = await mcp.call('pantalla', 'pantalla_leer_pagina', { maximo: maximo || 30000 });
+    return { data: r.content?.[0]?.text ?? '' };
+  });
+  route('POST', '/api/wichi/pantalla/iniciar', async () => {
+    await mcp.connect('pantalla');
+    const st = mcp.servers.get('pantalla')?.status?.status;
+    return { data: { vivo: st === 'connected', estado: st } };
+  });
+  route('GET', '/api/wichi/pantalla/estado', () => {
+    const s = mcp.servers.get('pantalla');
+    return { data: { vivo: s?.status?.status === 'connected', estado: s?.status?.status || 'desconectado' } };
+  });
+
   route('GET', '/api/wichi/memoria', () => ({ data: perfil.notas() }));
   route('POST', '/api/wichi/memoria', ({ body }) => {
     try { return { data: perfil.agregarNota(body?.texto) }; } catch (e) { throw badRequest(e.message); }

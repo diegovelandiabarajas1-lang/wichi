@@ -19,6 +19,7 @@ public sealed class Herramientas
     private readonly AppController _c;
     /// <summary>Id de la conversación abierta (o de su conversación madre): la pantalla de la VM que se muestra es la suya.</summary>
     public string? SesionActualId => _c.Current?.Id;
+    public Api? Api => _c.Api;
     public bool NavegadorExiste, NavegadorOn, VmInstalada, VmOn, Ocupado;
     public event Action? Cambio;
 
@@ -139,53 +140,119 @@ public sealed class InterruptoresBar : Border
     }
 }
 
-/// <summary>Panel de la derecha: la pantalla de la VM en vivo y, encima, el puntero verde de Wichi.</summary>
+/// <summary>Panel de la derecha: la pantalla de la VM en vivo con controles nativos (clic, escribir, teclas, zoom). Controla la VM desde la misma app, sin abrir una web externa.</summary>
 public sealed class VmPanel : Border
 {
-    private const double Ancho = 400;
+    private const double AnchoBase = 400;
     private readonly Herramientas _h;
     private readonly Image _img = new() { Stretch = Stretch.Fill };
     private readonly Canvas _capa = new() { IsHitTestVisible = false };
     private readonly Control _puntero;
     private readonly TextBlock _estado = Ui.Txt("", 12, Ui.Muted);
-    private readonly Border _marco;
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(700) };
     private bool _pidiendo;
     private Bitmap? _ultimo;
+    private double _zoom = 1.0;
+    private double _anchoActual;
+    private readonly ScrollViewer _scroll;
+    private readonly Grid _pantalla;
+    private readonly TextBlock _zoomTxt = Ui.Txt("100%", 10, Ui.Muted, wrap: false);
+    private readonly Border _interior;
 
     public VmPanel(Herramientas h)
     {
         _h = h;
-        Background = Ui.Side; BorderBrush = Ui.Border; BorderThickness = new Thickness(1, 0, 0, 0); Width = Ancho + 28;
+        Background = Ui.Side; BorderBrush = Ui.Border; BorderThickness = new Thickness(1, 0, 0, 0);
         _puntero = CrearPuntero();
         _puntero.IsVisible = false;
         _capa.Children.Add(_puntero);
 
-        var pantalla = new Grid { Width = Ancho, Height = Ancho * 800 / 1280 };
-        pantalla.Children.Add(_img);
-        pantalla.Children.Add(_capa);
-        _marco = new Border { Child = pantalla, BorderBrush = Ui.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center };
+        _anchoActual = AnchoBase;
+        _pantalla = new Grid { Width = _anchoActual, Height = _anchoActual * 800 / 1280 };
+        _pantalla.Children.Add(_img);
+        _pantalla.Children.Add(_capa);
+        _interior = new Border { Child = _pantalla, BorderBrush = Ui.Border, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), ClipToBounds = true, Background = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center };
+        _scroll = new ScrollViewer { Content = _interior, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
 
-        var cab = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(14, 52, 14, 8) };
+        // Clic en la pantalla → enviar coordenadas al servidor
+        _pantalla.PointerPressed += async (_, e) =>
+        {
+            if (!_h.VmOn) return;
+            var pt = e.GetPosition(_pantalla);
+            var x = (int)(pt.X / _pantalla.Width * 1280);
+            var y = (int)(pt.Y / _pantalla.Height * 800);
+            try
+            {
+                await _h.Api?.PostAsync("/api/wichi/pantalla/clic", new JsonObject { ["x"] = x, ["y"] = y })!;
+            }
+            catch { }
+        };
+
+        // Teclado: capturar escritura de texto
+        _pantalla.KeyDown += async (_, e) =>
+        {
+            if (!_h.VmOn) return;
+            try
+            {
+                if (e.Key == Avalonia.Input.Key.Enter)
+                {
+                    await _h.Api?.PostAsync("/api/wichi/pantalla/tecla", new JsonObject { ["tecla"] = "Enter" })!;
+                }
+                else if (e.Key == Avalonia.Input.Key.Back)
+                {
+                    await _h.Api?.PostAsync("/api/wichi/pantalla/tecla", new JsonObject { ["tecla"] = "Backspace" })!;
+                }
+                else if (e.Key == Avalonia.Input.Key.Space)
+                {
+                    await _h.Api?.PostAsync("/api/wichi/pantalla/tecla", new JsonObject { ["tecla"] = " " })!;
+                }
+                else if (!string.IsNullOrEmpty(e.Key.ToString()) && e.Key.ToString().Length == 1)
+                {
+                    await _h.Api?.PostAsync("/api/wichi/pantalla/escribir", new JsonObject { ["texto"] = e.Key.ToString() })!;
+                }
+            }
+            catch { }
+        };
+        _pantalla.Focusable = true;
+
+        var cab = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(14, 8, 14, 8) };
         cab.Children.Add(new Ellipse { Width = 9, Height = 9, Fill = Ui.Green, VerticalAlignment = VerticalAlignment.Center });
         cab.Children.Add(Ui.Txt("Escritorio virtual", 14, Ui.Text, FontWeight.SemiBold, false));
-        var conectar = Ui.Btn("Entrar tú mismo", async () =>
-        {
-            var sid = _h.SesionActualId;
-            var url = await _h.VmVncUrlAsync(sid);
-            if (url != null) Shell.Open(url);
-        }, "ghost");
-        ToolTip.SetTip(conectar, "Abre la pantalla de la VM en tu navegador para que escribas ahí directo (contraseñas, etc.) sin que Wichi lo vea.");
-        cab.Children.Add(conectar);
+
+        var btnZoomMas = Ui.Btn("+", () => AjustarZoom(0.25), "tonal");
+        var btnZoomMenos = Ui.Btn("−", () => AjustarZoom(-0.25), "tonal");
+        var btnReset = Ui.Btn("1:1", () => SetZoom(1.0), "tonal");
+        ToolTip.SetTip(btnZoomMas, "Agrandar pantalla");
+        ToolTip.SetTip(btnZoomMenos, "Encoger pantalla");
+        ToolTip.SetTip(btnReset, "Tamaño real (100%)");
+        cab.Children.Add(btnZoomMenos); cab.Children.Add(_zoomTxt); cab.Children.Add(btnZoomMas); cab.Children.Add(btnReset);
+
+        var ayuda = Ui.Txt("Clic para interactuar · Escribe para enviar texto · Foco necesario", 10, Ui.Muted, wrap: false);
+        cab.Children.Add(ayuda);
 
         var col = new StackPanel { Spacing = 8 };
-        col.Children.Add(cab); col.Children.Add(_marco);
+        col.Children.Add(cab); col.Children.Add(_scroll);
         _estado.Margin = new Thickness(14, 0); col.Children.Add(_estado);
         Child = col;
 
         _timer.Tick += async (_, _) => await TickAsync();
         AttachedToVisualTree += (_, _) => _timer.Start();
         DetachedFromVisualTree += (_, _) => _timer.Stop();
+    }
+
+    private void AjustarZoom(double delta)
+    {
+        SetZoom(Math.Clamp(_zoom + delta, 0.5, 3.0));
+    }
+
+    private void SetZoom(double z)
+    {
+        _zoom = z;
+        _zoomTxt.Text = Math.Round(_zoom * 100) + "%";
+        _pantalla.Width = AnchoBase * _zoom;
+        _pantalla.Height = AnchoBase * 800 / 1280 * _zoom;
+        _interior.Width = AnchoBase * _zoom;
+        _interior.Height = AnchoBase * 800 / 1280 * _zoom;
     }
 
     /// <summary>Flecha verde (el puntero de Wichi) con su etiqueta.</summary>
@@ -224,8 +291,8 @@ public sealed class VmPanel : Border
             _estado.Text = "En vivo · el puntero verde es el de Wichi";
             if (v.X >= 0 && v.Y >= 0)
             {
-                Canvas.SetLeft(_puntero, v.X * Ancho / v.W);
-                Canvas.SetTop(_puntero, v.Y * (Ancho * v.H / v.W) / v.H);
+                Canvas.SetLeft(_puntero, v.X * _pantalla.Width / v.W);
+                Canvas.SetTop(_puntero, v.Y * _pantalla.Height / v.H);
                 _puntero.IsVisible = true;
             }
         }
