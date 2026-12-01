@@ -187,8 +187,6 @@ public sealed class ProveedoresModelosView : UserControl
         _txtNuevaUrl.Text = editar?.BaseUrl ?? "";
         _txtNuevaDesc = Ui.Input("Descripción / por qué usar esta ruta");
         _txtNuevaDesc.Text = editar?.Descripcion ?? "";
-        _txtNuevaKey = Ui.Input("Clave de API (solo si la cambias)", password: true);
-        _txtNuevaKey.Text = editar?.TieneKey == true ? "••••••••" : "";
 
         _cmbNuevaConfianza = new ComboBox { ItemsSource = new[] { "alta", "media", "baja" }, SelectedIndex = 0, Width = 120 };
         if (editar != null)
@@ -201,7 +199,8 @@ public sealed class ProveedoresModelosView : UserControl
 
         var modelosNota = Ui.Txt(
             "Los modelos se descubren automáticamente al conectar al proveedor. " +
-            "Elige cuál será el modelo por defecto (el que responde cuando seleccionas este proveedor).",
+            "Elige cuál será el modelo por defecto (el que responde cuando seleccionas este proveedor). " +
+            "La clave de API se configura en Ajustes → Servidores y claves.",
             11, Ui.Muted, wrap: true);
         modelosNota.TextWrapping = Avalonia.Media.TextWrapping.Wrap;
 
@@ -213,7 +212,6 @@ public sealed class ProveedoresModelosView : UserControl
             _txtNuevoNombre,
             _txtNuevaUrl,
             _txtNuevaDesc,
-            _txtNuevaKey,
             Ui.HStack(10, _chkNuevoActivo, new Border { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch }, Ui.Txt("Confianza:", 11, Ui.Muted, wrap: false), _cmbNuevaConfianza),
             modelosNota,
             Ui.HStack(10, btnCancelar, new Border { HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch }, btnGuardar));
@@ -230,7 +228,6 @@ public sealed class ProveedoresModelosView : UserControl
         var nombre = _txtNuevoNombre?.Text?.Trim() ?? "";
         var url = _txtNuevaUrl?.Text?.Trim() ?? "";
         var desc = _txtNuevaDesc?.Text?.Trim() ?? "";
-        var key = _txtNuevaKey?.Text;
         var confianza = _cmbNuevaConfianza?.SelectedItem as string ?? "media";
         var activado = _chkNuevoActivo?.IsChecked ?? true;
 
@@ -240,11 +237,11 @@ public sealed class ProveedoresModelosView : UserControl
         try
         {
             if (editar == null)
-                await _c.ActualizarProveedorAsync(nombre.ToLower().Replace(" ", "-"), nombre, url, desc, key, activado, confianza);
+                await _c.ActualizarProveedorAsync(nombre.ToLower().Replace(" ", "-"), nombre, url, desc, null, activado, confianza);
             else
-                await _c.ActualizarProveedorAsync(editar.Id, nombre, url, desc, key, activado, confianza);
+                await _c.ActualizarProveedorAsync(editar.Id, nombre, url, desc, null, activado, confianza);
 
-            _c.Notice = editar == null ? "Proveedor creado." : "Proveedor actualizado.";
+            _c.Notice = editar == null ? "Proveedor creado. Configura su clave de API en Ajustes → Servidores y claves." : "Proveedor actualizado.";
             // Eliminar el panel de formulario dinámico (último child del scroll)
             if (_scroll.Content is StackPanel sp && sp.Children.Count > 0)
             {

@@ -699,6 +699,53 @@ public sealed class SettingsView : UserControl
         msg.Text = c.KeyMsg ?? "";
         var keyState = Ui.Txt(c.NeedsKey == false ? "✓ Este servidor ya tiene una clave de NVIDIA." : c.NeedsKey == true ? "Este servidor aún no tiene clave de NVIDIA." : "", 13.5, c.NeedsKey == false ? Ui.Green : Ui.Muted);
 
+        // ── Claves de API de proveedores de modelos ──
+        var claves = new StackPanel { Spacing = 8 };
+        claves.Children.Add(Note("Cargando proveedores…"));
+        async Task CargarClaves()
+        {
+            try
+            {
+                await _c.LoadProveedoresAsync();
+                claves.Children.Clear();
+                if (_c.Proveedores.Count == 0)
+                {
+                    claves.Children.Add(Note("No hay proveedores de modelos configurados."));
+                }
+                else
+                {
+                    foreach (var p in _c.Proveedores)
+                    {
+                        var pp = p;
+                        var rowClave = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto") };
+                        rowClave.Children.Add(Ui.VStack(0,
+                            Ui.Txt(p.Nombre, 14.5, Ui.Text, FontWeight.SemiBold, false),
+                            Ui.Txt(p.BaseUrl, 11.5, Ui.Muted, wrap: false)));
+                        var keyInput = Ui.Input(p.TieneKey ? "••••••••" : "", password: true);
+                        var btnGuardarClave = Ui.Btn("Guardar", async () =>
+                        {
+                            var k = keyInput.Text ?? "";
+                            if (k == "••••••••") k = ""; // no cambiar si no se modificó
+                            await _c.ActualizarProveedorAsync(pp.Id, pp.Nombre, pp.BaseUrl, pp.Descripcion, k, pp.Activado, pp.Confianza);
+                            keyInput.Text = k.Length > 0 ? "••••••••" : "";
+                            msg.Text = "Clave de «" + pp.Nombre + "» guardada.";
+                        }, "primary");
+                        var btnQuitar = Ui.Btn("Quitar clave", async () =>
+                        {
+                            await _c.ActualizarProveedorAsync(pp.Id, pp.Nombre, pp.BaseUrl, pp.Descripcion, null, pp.Activado, pp.Confianza);
+                            keyInput.Text = "";
+                            msg.Text = "Clave de «" + pp.Nombre + "» eliminada.";
+                        }, "text");
+                        rowClave.Children.Add(keyInput); Grid.SetColumn(keyInput, 1);
+                        rowClave.Children.Add(btnGuardarClave); Grid.SetColumn(btnGuardarClave, 2);
+                        claves.Children.Add(Ui.Card(rowClave, Ui.SurfaceHigh, 10, new Thickness(14, 8)));
+                    }
+                }
+            }
+            catch (Exception e) { claves.Children.Clear(); claves.Children.Add(Note("No se pudieron cargar los proveedores: " + e.Message)); }
+        }
+        _ = CargarClaves();
+
         var servers = new StackPanel { Spacing = 8 };
         foreach (var s in c.Servers)
         {
@@ -718,6 +765,7 @@ public sealed class SettingsView : UserControl
                 keyState, key,
                 Ui.HStack(8, Ui.Btn("Guardar clave", () => { var k = key.Text ?? ""; key.Text = ""; _ = c.SaveNvidiaKeyAsync(k); }, "primary"), Ui.Btn("Conseguir una clave", () => Shell.Open("https://build.nvidia.com/settings/api-keys"))),
                 msg),
+            Section("Claves de proveedores de modelos", Note("Aquí configuras la clave de API de cada proveedor (OpenAI, Anthropic, Ollama, Kaggle, etc.). La clave se guarda en este equipo y se envía al servidor cuando Wichi necesita usar ese proveedor."), claves),
             Section("Servidores guardados", servers,
                 Ui.HStack(8, Ui.Btn("Añadir o conectar otro servidor…", () => c.Screen = AppScreen.Connect), Ui.Btn("Crear mi servidor en Render…", () => { c.SetupKind = "cowork"; c.Screen = AppScreen.Setup; }))));
     }
@@ -804,3 +852,4 @@ public sealed class SettingsView : UserControl
         return Ui.VStack(6, titulo, md);
     }
 }
+
