@@ -70,7 +70,7 @@ public sealed class SettingsView : UserControl
         new("privacidad", "Privacidad", "candado", "privacidad datos copia local borrar olvidar carpeta", 1),
         new("integraciones", "Integraciones", "puzzle", "integraciones slack whatsapp kaggle copilot chrome aplicaciones servicios externos mcp conectores", 2),
         new("remoto", "Acceso desde fuera de casa", "servidor", "remoto fuera casa tailscale vpn celular otra red internet qr", 2),
-        new("servidores", "Servidores y claves", "servidor", "servidor nvidia clave render qr cowork vps", 2),
+        new("servidores", "Servidores y claves", "llave", "servidor nvidia clave render qr cowork vps", 2),
         new("proveedores", "Proveedores de modelos", "servidor", "proveedores modelos nvidia openai anthropic ollama colibri gateway api", 2),
         new("actualizaciones", "Actualizaciones", "refrescar", "actualizar versión descargar", 2),
         new("acerca", "Acerca de Wichi", "info", "versión acerca licencia github", 2),
