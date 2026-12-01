@@ -12,6 +12,20 @@ motor/workspace-docker/data.tar.xz
 motor/workspace-docker/vscode.deb
 motor/workspace-docker/vscode_extract/
 
+# Carpetas innecesarias del repositorio (no se suben a GitHub)
+banco/
+base/
+entorno/
+paquete-amigo/
+pwa/
+render/wichinion-render/
+
+# IDE
+.vscode/
+.idea/
+*.user
+*.suo
+
 # IDE
 .vscode/
 .idea/
