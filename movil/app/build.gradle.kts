@@ -21,8 +21,8 @@ android {
         applicationId = "com.diegovelandia.opencodemovil"
         minSdk = 26
         targetSdk = 36
-        versionCode = 78
-        versionName = "0.5.78"
+        versionCode = 79
+        versionName = "0.5.79"
     }
 
     buildTypes {

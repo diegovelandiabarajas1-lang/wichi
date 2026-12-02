@@ -58,22 +58,22 @@ public sealed class SettingsView : UserControl
 
     private static readonly Sec[] Todas =
     {
-        new("cuenta", "Cuenta", "persona", "cuenta usuario contraseña sesión iniciar cerrar nombre", 0),
-        new("uso", "Uso", "grafica", "consumo tokens gasto uso libro", 0),
-        new("apariencia", "Apariencia", "paleta", "tema tamaño zoom texto interfaz letra oscuro", 1),
-        new("personalizacion", "Personalización", "ajustes", "voz nombre hey personalidad system prompt jarvis llamar", 1),
-        new("agentes", "Agentes", "robot", "agente agentes conocimiento instrucciones herramientas conectores plan", 1),
-        new("memoria", "Memoria", "chip", "memoria notas recordar recuerdos", 1),
-        new("atajos", "Atajos de teclado", "teclado", "atajos teclado teclas rápidas ctrl comandos zoom", 1),
-        new("notificaciones", "Notificaciones", "campana", "avisos notificaciones alertas", 1),
-        new("seguridad", "Seguridad", "escudo", "seguridad permisos contraseña claves auditoría protección siempre", 1),
-        new("privacidad", "Privacidad", "candado", "privacidad datos copia local borrar olvidar carpeta", 1),
-        new("integraciones", "Integraciones", "puzzle", "integraciones slack whatsapp kaggle copilot chrome aplicaciones servicios externos mcp conectores", 2),
-        new("remoto", "Acceso desde fuera de casa", "servidor", "remoto fuera casa tailscale vpn celular otra red internet qr", 2),
-        new("servidores", "Servidores y claves", "llave", "servidor nvidia clave render qr cowork vps", 2),
-        new("proveedores", "Proveedores de modelos", "servidor", "proveedores modelos nvidia openai anthropic ollama colibri gateway api", 2),
-        new("actualizaciones", "Actualizaciones", "refrescar", "actualizar versión descargar", 2),
-        new("acerca", "Acerca de Wichi", "info", "versión acerca licencia github", 2),
+        new("cuenta", "Cuenta", "cuenta.png", "cuenta usuario contraseña sesión iniciar cerrar nombre", 0),
+        new("uso", "Uso", "uso.png", "consumo tokens gasto uso libro", 0),
+        new("apariencia", "Apariencia", "apariencia.png", "tema tamaño zoom texto interfaz letra oscuro", 1),
+        new("personalizacion", "Personalización", "personalizacion.png", "voz nombre hey personalidad system prompt jarvis llamar", 1),
+        new("agentes", "Agentes", "agentes.png", "agente agentes conocimiento instrucciones herramientas conectores plan", 1),
+        new("memoria", "Memoria", "memoria.png", "memoria notas recordar recuerdos", 1),
+        new("atajos", "Atajos de teclado", "atajos.png", "atajos teclado teclas rápidas ctrl comandos zoom", 1),
+        new("notificaciones", "Notificaciones", "notificaciones.png", "avisos notificaciones alertas", 1),
+        new("seguridad", "Seguridad", "seguridad.png", "seguridad permisos contraseña claves auditoría protección siempre", 1),
+        new("privacidad", "Privacidad", "privacidad.png", "privacidad datos copia local borrar olvidar carpeta", 1),
+        new("integraciones", "Integraciones", "integraciones.png", "integraciones slack whatsapp kaggle copilot chrome aplicaciones servicios externos mcp conectores", 2),
+        new("remoto", "Acceso desde fuera de casa", "acceso_desde_fuera_de_casa.png", "remoto fuera casa tailscale vpn celular otra red internet qr", 2),
+        new("servidores", "Servidores y claves", "servidores_y_claves.png", "servidor nvidia clave render qr cowork vps", 2),
+        new("proveedores", "Proveedores de modelos", "proveedores_de_modelos.png", "proveedores modelos nvidia openai anthropic ollama colibri gateway api", 2),
+        new("actualizaciones", "Actualizaciones", "actualizaciones.png", "actualizar versión descargar", 2),
+        new("acerca", "Acerca de Wichi", "acerca_de.png", "versión acerca licencia github", 2),
     };
 
     private readonly AppController _c;
@@ -91,8 +91,8 @@ public sealed class SettingsView : UserControl
         _search.Margin = new Thickness(12, 0, 12, 8);
         _search.TextChanged += (_, _) => RebuildMenu();
         var scroll = new ScrollViewer { Content = new Border { Padding = new Thickness(10, 0), Child = _menu }, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Auto };
-        var back = MenuButton("volver", "Volver", false, () => c.CloseSettings());
-        var disc = MenuButton("servidor", "Desconectar de este servidor", false, () => Overlays.Confirm("¿Desconectar?", "Wichi se desconecta del servidor actual (no se borra nada). Podrás volver a conectarte desde el panel lateral.", "Desconectar", () => c.Disconnect()));
+        var back = MenuButton("volver.png", "Volver", false, () => c.CloseSettings());
+        var disc = MenuButton("desconectar.png", "Desconectar de este servidor", false, () => Overlays.Confirm("¿Desconectar?", "Wichi se desconecta del servidor actual (no se borra nada). Podrás volver a conectarte desde el panel lateral.", "Desconectar", () => c.Disconnect()));
         var foot = new Border { Padding = new Thickness(10, 6, 10, 12), BorderBrush = Ui.Border, BorderThickness = new Thickness(0, 1, 0, 0), Child = Ui.VStack(2, back, disc) };
 
         var left = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
@@ -120,7 +120,7 @@ public sealed class SettingsView : UserControl
         {
             Background = selected ? Ui.SurfaceTop : Ui.Transparent, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left,
             Padding = new Thickness(12, 9), CornerRadius = new CornerRadius(10), Cursor = new Cursor(StandardCursorType.Hand),
-            Content = Ui.HStack(12, Icons.Make(icon, 19, fg), Ui.Txt(text, 14.5, selected ? Ui.Text : Ui.Text, selected ? FontWeight.SemiBold : FontWeight.Normal, false)),
+            Content = Ui.HStack(12, Ui.Icon(icon, 19), Ui.Txt(text, 14.5, selected ? Ui.Text : Ui.Text, selected ? FontWeight.SemiBold : FontWeight.Normal, false)),
         };
         b.Click += (_, _) => click();
         return b;
