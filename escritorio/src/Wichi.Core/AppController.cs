@@ -112,6 +112,8 @@ public sealed partial class AppController : ObservableObject
     public IPluginManager PluginService { get; }
     /// <summary>Servicio de cliente MCP seguro para integraciones externas.</summary>
     public IMcpClientService McpClientService { get; }
+    /// <summary>Servicio de mensajería (Slack, Discord) para enviar y leer desde la app de escritorio.</summary>
+    public IMensajeriaService Mensajeria { get; }
     /// <summary>La interfaz indica si la ventana está en primer plano (para no avisar de lo que ya se está viendo).</summary>
     public Func<bool> IsWindowActive { get; set; } = () => false;
     public string SecretStoreName => _secrets.Name;
@@ -147,6 +149,7 @@ public sealed partial class AppController : ObservableObject
         DashboardService = new DashboardService(this);
         PluginService = new PluginManager(Logger);
         McpClientService = new McpClientService(Logger);
+        Mensajeria = new MensajeriaService(_secrets, Logger);
 
         Stack = new LocalStack(_settings, _secrets);
         Own = new OwnStack(Stack) { AccountProvider = () => _account, WorkDirOverride = () => _settings.VaultAgent && _settings.ActiveVault.Length > 0 ? _settings.ActiveVault : null, ColibriDirOverride = () => _settings.ColibriDir.Length > 0 ? _settings.ColibriDir : null, ColibriEquipoCuposOverride = () => _settings.ColibriEquipoCupos };

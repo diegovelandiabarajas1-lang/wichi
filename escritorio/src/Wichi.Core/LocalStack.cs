@@ -24,6 +24,9 @@ public sealed class LocalStack
     public const int ServerPort = 4097, BridgePort = 8765, GatewayPort = 8780;
     /// <summary>Puerto del escritorio virtual de Wichi (carpeta «pantalla») y su token, que guarda pantalla.ps1 en la carpeta de datos de Wichi.</summary>
     public const int PantallaPort = 8931;
+    /// <summary>Ruta de OrbStack en macOS (equivalente a Docker Desktop).</summary>
+    public const string OrbStackApp = "/Applications/OrbStack.app";
+    public const string OrbStackCLI = "/usr/local/bin/orbstack";
     /// <summary>Token de la pantalla (VM). Se guarda en el almacén seguro del sistema; si no hay, se lee del archivo legacy
     /// <c>pantalla.token</c> por compatibilidad con versiones anteriores.</summary>
     public static string? PantallaToken()
@@ -598,6 +601,16 @@ public sealed class LocalStack
         else if (DockerDesktopFound) list.Add(new("docker", "Docker", DockerAbout, Level.Stopped, "Docker Desktop ya está instalado en este PC (no estaba en el PATH). Pulsa «Encender Docker»; no hace falta instalar nada."));
         else list.Add(new("docker", "Docker", DockerAbout, Level.Missing, "No lo encuentro: busqué en el PATH, las carpetas habituales y la lista de programas instalados. Si lo tienes en otro lugar, indica su ruta abajo, en «Carpetas»."));
 
+        // OrbStack para macOS (equivalente a Docker Desktop)
+        if (Mac)
+        {
+            var orbStackOk = Directory.Exists(OrbStackApp) || File.Exists(OrbStackCLI);
+            if (orbStackOk)
+                list.Add(new("orbstack", "OrbStack", "Motor de contenedores ligero para macOS.", Level.Ok, "Encontrado en /Applications/OrbStack.app"));
+            else
+                list.Add(new("orbstack", "OrbStack", "Motor de contenedores ligero para macOS.", Level.Missing, "No encontrado. Instala OrbStack desde orbstack.dev."));
+        }
+
         bool serverUp = await serverT;
         const string ContAbout = "Wichinion, el servidor de Wichi, en el puerto 4097.";
         if (!dockerCli && !DockerDesktopFound)
@@ -669,7 +682,13 @@ public sealed class LocalStack
                 if (exe == null) return "No encuentro el programa «Docker Desktop». Ábrelo desde el menú Inicio (o indica la ruta de docker.exe en «Carpetas»).";
                 Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
             }
-            else if (Mac) Process.Start("open", new[] { "-a", "Docker" });
+            else if (Mac)
+            {
+                if (Directory.Exists(OrbStackApp) || File.Exists(OrbStackCLI))
+                    Process.Start("open", new[] { "-a", "OrbStack" });
+                else
+                    Process.Start("open", new[] { "-a", "Docker" });
+            }
             else return "En Linux, enciende el servicio con: sudo systemctl start docker";
         }
         catch (Exception e) { return "No pude abrir Docker: " + e.Message; }
