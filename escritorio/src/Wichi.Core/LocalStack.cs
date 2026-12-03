@@ -27,6 +27,9 @@ public sealed class LocalStack
     /// <summary>Ruta de OrbStack en macOS (equivalente a Docker Desktop).</summary>
     public const string OrbStackApp = "/Applications/OrbStack.app";
     public const string OrbStackCLI = "/usr/local/bin/orbstack";
+    /// <summary>Ruta de OrbStack en macOS (equivalente a Docker Desktop).</summary>
+    public const string OrbStackApp = "/Applications/OrbStack.app";
+    public const string OrbStackCLI = "/usr/local/bin/orbstack";
     /// <summary>Token de la pantalla (VM). Se guarda en el almacén seguro del sistema; si no hay, se lee del archivo legacy
     /// <c>pantalla.token</c> por compatibilidad con versiones anteriores.</summary>
     public static string? PantallaToken()

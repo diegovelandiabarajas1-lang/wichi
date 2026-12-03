@@ -49,6 +49,21 @@ dotnet publish "$RAIZ/src/Wichi.App" -c Release -r linux-x64 --self-contained fa
 # Copiar ícono
 cp "$RAIZ/src/Wichi.App/Assets/wichi.ico" "$SALIDA/Wichi.ico" 2>/dev/null || true
 
+# Copiar herramientas de soporte: Puente de Chrome y Pasarela NIM
+HERR="$RAIZ/../../ProyectNona/OpenCode/tools"
+if [ -d "$HERR/chrome-bridge" ]; then
+    echo "  Copiando Puente de Chrome..."
+    mkdir -p "$SALIDA/stack/tools"
+    cp -r "$HERR/chrome-bridge" "$SALIDA/stack/tools/"
+    rm -f "$SALIDA/stack/tools/chrome-bridge/token.txt" 2>/dev/null || true
+fi
+if [ -d "$HERR/nim-gateway" ]; then
+    echo "  Copiando Pasarela NIM..."
+    mkdir -p "$SALIDA/stack/tools"
+    cp -r "$HERR/nim-gateway" "$SALIDA/stack/tools/"
+    rm -rf "$SALIDA/stack/tools/nim-gateway/logs" "$SALIDA/stack/tools/nim-gateway/test" 2>/dev/null || true
+fi
+
 # Crear script de lanzamiento Wichi.sh
 cat > "$SALIDA/Wichi.sh" << 'ENDOFSCRIPT'
 #!/bin/bash

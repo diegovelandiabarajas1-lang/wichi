@@ -19,15 +19,14 @@ public sealed record ReleaseNote(string Version, Version Ver, string Notes, Date
 public static class Updater
 {
     public const string Repo = "diegovelandiabarajas1-lang/wichi";
-    public const string WinAsset = "Wichi-win-x64.zip", WinLocalAsset = "Wichi-win-x64-local.zip", MacAsset = "Wichi-macOS.tar.gz";
+    public const string WinAsset = "Wichi-win-x64.zip", WinLocalAsset = "Wichi-win-x64-local.zip", MacAsset = "Wichi-macOS.tar.gz", LinuxAsset = "Wichi-linux-x64.zip";
     /// <summary>El archivo de la Release que corresponde a este sistema.</summary>
-    public static string AssetName => OperatingSystem.IsMacOS() ? MacAsset : IsLocalPackage ? WinLocalAsset : WinAsset;
+    public static string AssetName => OperatingSystem.IsMacOS() ? MacAsset : OperatingSystem.IsLinux() ? LinuxAsset : IsLocalPackage ? WinLocalAsset : WinAsset;
 
     /// <summary>Paquete «local» de Windows: trae Wichinion (carpeta motor\) y Node.js (carpeta node\) junto a «app». Se actualiza todo junto, con el zip «-local».</summary>
     public static bool IsLocalPackage => OperatingSystem.IsWindows() && InstallRoot() is { } r && File.Exists(Path.Combine(r, "motor", "src", "server.js"));
-    /// <summary>true si la app puede descargarse e instalarse sola: la copia empaquetada de Windows y, en macOS, la «.app» que está en una carpeta donde se puede escribir (no abierta desde una ubicación temporal).
-    /// Si no, solo avisa y abre la página de la Release.</summary>
-    public static bool CanSelfUpdate => OperatingSystem.IsWindows() || (OperatingSystem.IsMacOS() && MacBundle() != null && MacBlocker() == null);
+    /// <summary>true si la app puede descargarse e instalarse sola: la copia empaquetada de Windows, la «.app» de macOS que está en una carpeta donde se puede escribir (no abierta desde una ubicación temporal), o la carpeta empaquetada de Linux (que tenga Wichi.sh junto a «app»).</summary>
+    public static bool CanSelfUpdate => OperatingSystem.IsWindows() || (OperatingSystem.IsMacOS() && MacBundle() != null && MacBlocker() == null) || (OperatingSystem.IsLinux() && InstallRoot() != null);
 
     /// <summary>macOS: la carpeta «….app» en la que corre esta copia (…/X.app/Contents/Resources/app/); null si no es el paquete.</summary>
     public static string? MacBundle()
@@ -60,7 +59,10 @@ public static class Updater
     {
         var app = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
         var root = Path.GetDirectoryName(app);
-        return root != null && File.Exists(Path.Combine(root, "Wichi.cmd")) && Path.GetFileName(app).Equals("app", StringComparison.OrdinalIgnoreCase) ? root : null;
+        if (root != null && File.Exists(Path.Combine(root, "Wichi.cmd")) && Path.GetFileName(app).Equals("app", StringComparison.OrdinalIgnoreCase)) return root;
+        // Linux: la carpeta que tiene Wichi.sh junto a «app»
+        if (root != null && File.Exists(Path.Combine(root, "Wichi.sh")) && Path.GetFileName(app).Equals("app", StringComparison.OrdinalIgnoreCase)) return root;
+        return null;
     }
 
     private static HttpClient Http()
@@ -147,6 +149,7 @@ public static class Updater
     public static async Task<string> DownloadAsync(UpdateInfo info, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         if (OperatingSystem.IsMacOS()) return await DownloadMacAsync(info, progress, ct).ConfigureAwait(false);
+        if (OperatingSystem.IsLinux()) return await DownloadLinuxAsync(info, progress, ct).ConfigureAwait(false);
         var root = InstallRoot() ?? throw new InvalidOperationException("Esta copia de Wichi no es la empaquetada (carpeta con Wichi.cmd): actualízala a mano.");
         var work = Path.Combine(Path.GetTempPath(), "wichi-actualizar-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(work);
@@ -178,6 +181,77 @@ public static class Updater
         File.WriteAllText(script, WinScript(Environment.ProcessId, root, work, newApp, newMotor, newNode, newStack), System.Text.Encoding.ASCII);
         return script;
     }
+
+    /// <summary>Descarga y prepara la actualización para Linux; devuelve la ruta del script bash que hay que lanzar justo antes de cerrar la app.</summary>
+    public static async Task<string> DownloadLinuxAsync(UpdateInfo info, IProgress<double>? progress = null, CancellationToken ct = default)
+    {
+        var root = InstallRoot() ?? throw new InvalidOperationException("Esta copia de Wichi no es la empaquetada (carpeta con Wichi.sh): actualízala a mano.");
+        var work = Path.Combine(Path.GetTempPath(), "wichi-actualizar-" + Guid.NewGuid().ToString("N")[..8]);
+        Directory.CreateDirectory(work);
+        var zip = Path.Combine(work, LinuxAsset);
+        await DownloadFileAsync(info.Url, zip, progress, ct).ConfigureAwait(false);
+
+        // Verificación de integridad
+        var zipHash = await Sha256OfFileAsync(zip);
+        File.WriteAllText(zip + ".sha256", zipHash);
+        var expectedHash = File.Exists(zip + ".sha256.prev") ? File.ReadAllText(zip + ".sha256.prev").Trim() : null;
+        if (expectedHash is { Length: > 0 } && !expectedHash.Equals(zipHash, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("El archivo descargado no coincide con el hash esperado (verificación de integridad fallida).");
+
+        var ext = Path.Combine(work, "nuevo");
+        Directory.CreateDirectory(ext);
+        var psi = new ProcessStartInfo("/usr/bin/unzip") { RedirectStandardError = true, UseShellExecute = false };
+        psi.ArgumentList.Add("-o"); psi.ArgumentList.Add(zip); psi.ArgumentList.Add("-d"); psi.ArgumentList.Add(ext);
+        using (var p = Process.Start(psi)!)
+        {
+            var err = await p.StandardError.ReadToEndAsync(ct).ConfigureAwait(false);
+            await p.WaitForExitAsync(ct).ConfigureAwait(false);
+            if (p.ExitCode != 0) throw new InvalidOperationException("No se pudo abrir el archivo descargado: " + err.Trim());
+        }
+        var newApp = Path.Combine(ext, "app");
+        if (!File.Exists(Path.Combine(newApp, "Wichi.dll"))) throw new InvalidOperationException("El archivo descargado no tiene la carpeta «app» con Wichi.dll.");
+
+        var script = Path.Combine(work, "actualizar.sh");
+        File.WriteAllText(script, LinuxScript(Environment.ProcessId, root, work, newApp), new System.Text.UTF8Encoding(false));
+        // Hacer el script ejecutable
+        try { File.SetUnixFileMode(script, File.GetUnixFileMode(script) | System.IO.UnixFileMode.UserExecute); } catch { }
+        return script;
+    }
+
+    /// <summary>El script de Linux para actualización: espera a que Wichi se cierre, reemplaza «app» por la nueva y lo vuelve a abrir.</summary>
+    public static string LinuxScript(int pid, string root, string work, string newApp) =>
+        "#!/bin/bash\n" +
+        "# Wichi: actualización automática. Espera a que Wichi se cierre, cambia la app por la nueva y la abre.\n" +
+        $"APP_PID={pid}\nDEST={Sh(root)}\nNUEVO={Sh(newApp)}\nWORK={Sh(work)}\n" +
+        "LOG=\"$HOME/.config/Wichi/logs/actualizar.log\"\n" +
+        "mkdir -p \"$(dirname \"$LOG\")\"\n" +
+        "exec >>\"$LOG\" 2>&1\n" +
+        "echo \"=== $(date '+%Y-%m-%d %H:%M:%S') actualizar $NUEVO -> $DEST ===\"\n" +
+        "i=0\n" +
+        "while [ $i -lt 120 ]; do\n" +
+        "  vivo=0\n" +
+        "  kill -0 \"$APP_PID\" 2>/dev/null && vivo=1\n" +
+        "  [ $vivo = 0 ] && break\n" +
+        "  sleep 1; i=$((i + 1))\n" +
+        "done\n" +
+        "BAK=\"$DEST.antes-de-actualizar\"\n" +
+        "rm -rf \"$DEST.nuevo\" \"$BAK\"\n" +
+        "if ! cp -r \"$NUEVO\" \"$DEST.nuevo\"; then echo 'no se pudo copiar la app nueva; se deja la actual'; \"$DEST/Wichi.sh\" & exit 1; fi\n" +
+        "if mv \"$DEST\" \"$BAK\"; then\n" +
+        "  if mv \"$DEST.nuevo\" \"$DEST\"; then\n" +
+        "    chmod +x \"$DEST/Wichi.sh\"\n" +
+        "    rm -rf \"$BAK\"\n" +
+        "    echo 'app cambiada'\n" +
+        "  else\n" +
+        "    echo 'no se pudo poner la app nueva; se restaura la anterior'\n" +
+        "    mv \"$BAK\" \"$DEST\"\n" +
+        "  fi\n" +
+        "else\n" +
+        "  echo 'no se pudo preparar la app nueva'\n" +
+        "fi\n" +
+        "\"$DEST/Wichi.sh\" &\n" +
+        "rm -rf \"$WORK\"\n" +
+        "echo '=== fin ==='\n";
 
     /// <summary>El script de Windows: espera a que Wichi se cierre, (en el paquete local) apaga el Wichinion y el Node de esta carpeta, reemplaza «app» (y «motor» y «node») y vuelve a abrir Wichi.</summary>
     public static string WinScript(int pid, string root, string work, string newApp, string? newMotor, string? newNode, string? newStack = null)
@@ -268,7 +342,7 @@ public static class Updater
 
     public static void Launch(string script)
     {
-        if (OperatingSystem.IsMacOS())
+        if (OperatingSystem.IsMacOS() || OperatingSystem.IsLinux())
         {
             // en segundo plano y desligado de la app: sigue vivo cuando Wichi se cierra
             var psi = new ProcessStartInfo("/bin/sh") { UseShellExecute = false, CreateNoWindow = true };

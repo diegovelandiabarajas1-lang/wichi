@@ -191,6 +191,8 @@ def main():
     shutil.copy2(PY_SUMS, os.path.join(R, 'python', 'SHA256SUMS.txt'))
     # Puente de Chrome (sin token ni .git)
     copiar(r'D:\ProyectNona\OpenCode\tools\chrome-bridge', os.path.join(R, 'puente-chrome'), excluir=('.git', 'token.txt', 'package-lock.json'))
+    # Pasarela NIM (sin logs, test, .git)
+    copiar(r'D:\ProyectNona\OpenCode\tools\nim-gateway', os.path.join(R, 'puente-chrome', 'nim-gateway'), excluir=('.git', 'logs', 'test', 'package-lock.json'))
     open(os.path.join(R, 'LEEME-macOS.txt'), 'w', encoding='utf-8', newline='\n').write(LEEME.format(v=VERSION))
     shutil.copy2(os.path.join(R, 'LEEME-macOS.txt'), os.path.join(DIST, 'LEEME-macOS.txt'))
 
