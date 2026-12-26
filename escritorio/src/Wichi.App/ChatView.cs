@@ -85,7 +85,10 @@ public sealed class ChatView : UserControl
         column.Children.Add(_more);
         column.Children.Add(olderList);
         column.Children.Add(list);
-        _scroll.Content = new Border { MaxWidth = 860, Padding = new Thickness(22, 0), Child = column, HorizontalAlignment = HorizontalAlignment.Center };
+        // Sin «Center»: así la columna ocupa hasta su ancho máximo (y queda centrada) en vez de encogerse al texto más largo.
+        list.ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel { Spacing = 14 });
+        olderList.ItemsPanel = new FuncTemplate<Panel?>(() => new StackPanel { Spacing = 14 });
+        _scroll.Content = new Border { MaxWidth = ChatWidth, Padding = new Thickness(32, 0), Child = column };
         _scroll.ScrollChanged += (_, e) =>
         {
             // si la persona sube a leer, no se le baja a la fuerza; si está abajo, se queda abajo
@@ -96,7 +99,7 @@ public sealed class ChatView : UserControl
         _banner.Child = _bannerText;
         var composer = new Composer(c, t => c.SendAsync(t), "Escribe un mensaje…  (/ para comandos, Enter envía, Mayús+Enter salto de línea)");
         composer.Margin = new Thickness(0, 4, 0, 0);
-        var footer = new Border { MaxWidth = 860, Padding = new Thickness(22, 0, 22, 14), HorizontalAlignment = HorizontalAlignment.Center, Child = Ui.VStack(4, composer, _tokens) };
+        var footer = new Border { MaxWidth = ChatWidth, Padding = new Thickness(32, 0, 32, 14), Child = Ui.VStack(4, composer, _tokens) };
 
         var root = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto") };
         root.Children.Add(head);
@@ -131,6 +134,9 @@ public sealed class ChatView : UserControl
         SyncBranches();
         SyncRevertBar();
     }
+
+    /// <summary>Ancho máximo de la conversación y del cuadro de mensaje.</summary>
+    private const double ChatWidth = 1100;
 
     // ───────── Ramas (ediciones y reversiones) ─────────
     private static string BranchKind(SessionInfo s) =>
@@ -290,7 +296,9 @@ public sealed class ChatView : UserControl
             pill.Click += (_, _) => ShowVersions(pill, ramas);
             actions.Children.Add(pill);
         }
-        return Ui.VStack(2, bubble, editor, actions);
+        var turno = Ui.VStack(2, bubble, editor, actions);
+        turno.Margin = new Thickness(0, 10, 0, 16);   // aire entre tu mensaje y la respuesta
+        return turno;
     }
 
     /// <summary>Las versiones de un mensaje: la actual y las ramas que nacieron al editarlo.</summary>

@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -19,7 +19,7 @@ public sealed record GuideStep(string Title, string Body, List<GuideAction> Acti
 /// Maneja Wichinion «Mi PC» con Docker: Docker, el contenedor `wichi-motor` (puerto 4097), el puente de Chrome (8765)
 /// y la pasarela de NVIDIA NIM (8780), pieza por pieza desde la app.
 /// </summary>
-public sealed class LocalStack
+public sealed partial class LocalStack
 {
     public const int ServerPort = 4097, BridgePort = 8765, GatewayPort = 8780;
     /// <summary>Puerto del escritorio virtual de Wichi (carpeta «pantalla») y su token, que guarda pantalla.ps1 en la carpeta de datos de Wichi.</summary>
@@ -80,6 +80,18 @@ public sealed class LocalStack
 
     private static bool Win => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
     private static bool Mac => RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+    private static bool Linux => RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
+
+    /// <summary>El script de la VM de este sistema: PowerShell en Windows, bash en Linux y macOS.</summary>
+    private static string ScriptPantalla => Win ? "pantalla.ps1" : "pantalla.sh";
+
+    private static Task<(int code, string output)> RunPantallaAsync(string dir, IEnumerable<string> args, int timeoutMs)
+    {
+        var script = Path.Combine(dir, ScriptPantalla);
+        var todo = Win ? new List<string> { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script } : new List<string> { script };
+        todo.AddRange(args);
+        return RunAsync(Win ? "powershell.exe" : "bash", todo, timeoutMs, dir);
+    }
 
     // ───────── Carpetas ─────────
     /// <summary>Carpeta del stack (la que tiene tools\chrome-bridge y tools\nim-gateway): ajuste, variable WICHI_STACK o lugares habituales.</summary>
@@ -127,21 +139,20 @@ public sealed class LocalStack
         {
             var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
             var cands = new[] { Environment.GetEnvironmentVariable("WICHI_PANTALLA_DIR"), @"D:\Wichi\pantalla", @"C:\Wichi\pantalla", Path.Combine(home, "Wichi", "pantalla") };
-            return cands.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c) && File.Exists(Path.Combine(c, "pantalla.ps1")));
+            return cands.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c) && File.Exists(Path.Combine(c, ScriptPantalla)));
         }
     }
 
-    /// <summary>Crea (o recrea, para que tome el catálogo nuevo) la VM con «pantalla.ps1 iniciar», montando de solo lectura el
-    /// catálogo propio de aplicaciones (VmCatalogo) si ya tienes alguna agregada. Solo Windows: el script es PowerShell.</summary>
+    /// <summary>Crea (o recrea, para que tome el catálogo nuevo) la VM con «iniciar», montando de solo lectura el
+    /// catálogo propio de aplicaciones (VmCatalogo) si ya tienes alguna agregada.</summary>
     public async Task<string?> CrearVmAsync(string? catalogoPath)
     {
-        if (!Win) return "La VM se crea con pantalla.ps1 (PowerShell), disponible solo en Windows.";
-        var dir = PantallaDir; if (dir == null) return "No encuentro la carpeta «pantalla» (con pantalla.ps1). Indica su ruta con la variable WICHI_PANTALLA_DIR.";
+        var dir = PantallaDir; if (dir == null) return $"No encuentro la carpeta «pantalla» (con {ScriptPantalla}). Indica su ruta con la variable WICHI_PANTALLA_DIR.";
         if (DockerExe == null) await ResolveToolsAsync();
         if (DockerExe == null) return "Necesita Docker y no lo encuentro.";
-        var args = new List<string> { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(dir, "pantalla.ps1"), "iniciar" };
+        var args = new List<string> { "iniciar" };
         if (catalogoPath != null) { args.Add("-Catalogo"); args.Add(catalogoPath); }
-        var r = await RunAsync("powershell.exe", args, 180_000, dir);
+        var r = await RunPantallaAsync(dir, args, 600_000); // la primera vez construye la imagen
         return r.code == 0 ? null : "No pude crear el escritorio virtual: " + string.Join("\n", r.output.Trim().Split('\n').TakeLast(6));
     }
 
@@ -149,11 +160,10 @@ public sealed class LocalStack
     /// por el modelo — para que el usuario mismo escriba contraseñas u otra cosa sensible ahí dentro. Null si no se pudo.</summary>
     public async Task<string?> VmVncUrlAsync(string? sesion = null)
     {
-        if (!Win) return null;
         var dir = PantallaDir; if (dir == null) return null;
-        var args = new List<string> { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", Path.Combine(dir, "pantalla.ps1"), "vnc" };
+        var args = new List<string> { "vnc" };
         if (!string.IsNullOrEmpty(sesion)) { args.Add("-Sesion"); args.Add(sesion); }
-        var r = await RunAsync("powershell.exe", args.ToArray(), 15_000, dir);
+        var r = await RunPantallaAsync(dir, args, 15_000);
         if (r.code != 0) return null;
         try
         {
@@ -421,7 +431,7 @@ public sealed class LocalStack
         foreach (var line in r.output.Split('\n', StringSplitOptions.RemoveEmptyEntries))
         {
             var p = line.Trim().Split('|');
-            if (p.Length < 3) continue;
+            if (p.Length < 3 || p[0].Contains(MarcaAnterior)) continue;
             if (p[0] == "wichi-motor") return (p[0], p[2]);
             if (best == null && p[1].Contains("wichi-motor", StringComparison.OrdinalIgnoreCase)) best = (p[0], p[2]);
         }
@@ -429,12 +439,7 @@ public sealed class LocalStack
     }
 
     /// <summary>true si ya hay en este PC la imagen de Wichinion («wichi-motor»): crear el contenedor no la vuelve a construir.</summary>
-    public async Task<bool> HasMotorImageAsync()
-    {
-        if (DockerExe == null) return false;
-        var r = await RunAsync(DockerExe, new[] { "images", "--format", "{{.Repository}}:{{.Tag}}" }, 12_000);
-        return r.code == 0 && r.output.Split('\n').Any(l => l.Contains("wichi-motor", StringComparison.OrdinalIgnoreCase));
-    }
+    public async Task<bool> HasMotorImageAsync() => await ImagenMotorAsync() != null;
 
     /// <summary>Solo hace falta «npm install» si package.json declara dependencias y todavía no existe node_modules (la pasarela NIM no tiene ninguna).</summary>
     private static bool NeedsNpmInstall(string? dir)
@@ -597,7 +602,7 @@ public sealed class LocalStack
         }
         const string DockerAbout = "Corre el contenedor de Wichinion.";
         if (dockerRunning) list.Add(new("docker", "Docker", DockerAbout, Level.Ok, dockerVersion + " · encontrado " + DockerWhere));
-        else if (dockerCli) list.Add(new("docker", "Docker", DockerAbout, Level.Stopped, "Ya está instalado (" + DockerWhere + "), pero Docker Desktop no está abierto. Pulsa «Encender Docker»."));
+        else if (dockerCli) list.Add(new("docker", "Docker", DockerAbout, Level.Stopped, "Ya está instalado (" + DockerWhere + "), pero está apagado" + (Linux ? " o tu usuario aún no tiene permiso para usarlo" : "") + ". Pulsa «Encender Docker»."));
         else if (DockerDesktopFound) list.Add(new("docker", "Docker", DockerAbout, Level.Stopped, "Docker Desktop ya está instalado en este PC (no estaba en el PATH). Pulsa «Encender Docker»; no hace falta instalar nada."));
         else list.Add(new("docker", "Docker", DockerAbout, Level.Missing, "No lo encuentro: busqué en el PATH, las carpetas habituales y la lista de programas instalados. Si lo tienes en otro lugar, indica su ruta abajo, en «Carpetas»."));
 
@@ -623,6 +628,8 @@ public sealed class LocalStack
             list.Add(new("container", "Wichinion (contenedor)", ContAbout, Level.Missing,
                 img ? "Aún no hay contenedor, pero la imagen de Wichinion YA está en este PC: crearlo no la construye de nuevo." : "Aún no hay contenedor ni imagen de Wichinion: crearlo construye la imagen (ocupa espacio en disco)."));
         }
+        else if (await ProblemaContenedorAsync() is { } problema)
+            list.Add(new("container", "Wichinion (contenedor)", ContAbout, Level.Stopped, $"Encontré un problema: {problema}. Pulsa «Encender» y lo arreglo solo; tus archivos no se borran."));
         else if (cont.Value.state == "running")
             list.Add(new("container", "Wichinion (contenedor)", ContAbout, serverUp ? Level.Ok : Level.Stopped,
                 serverUp ? $"«{cont.Value.name}» activo en http://localhost:{ServerPort}" : $"«{cont.Value.name}» corre, pero el servidor aún no responde (espera unos segundos)."));
@@ -639,7 +646,7 @@ public sealed class LocalStack
             const string VmAbout = "Un escritorio Linux aislado donde el agente ve la pantalla y usa ratón y teclado.";
             list.Add(new("vm", "Escritorio virtual (VM)", VmAbout,
                 vm == "encendida" ? Level.Ok : vm == "no" ? Level.Missing : Level.Stopped,
-                vm switch { "encendida" => "Encendido.", "apagada" => "Apagado: no gasta memoria.", "no" => "Aún no está creado: se crea desde la carpeta D:\\Wichi\\pantalla (pantalla.ps1 iniciar).", _ => "Necesita Docker encendido." }, true));
+                vm switch { "encendida" => "Encendido.", "apagada" => "Apagado: no gasta memoria.", "no" => "Aún no está creado: pulsa «Crear».", _ => "Necesita Docker encendido." }, true));
             var dev = dockerRunning ? await DevEnvStateAsync() : "docker-apagado";
             const string DevAbout = "Donde el agente compila y prueba tus proyectos sin tocar tu PC (sin internet libre).";
             list.Add(new("entorno", "Entorno de desarrollo", DevAbout,
@@ -682,6 +689,10 @@ public sealed class LocalStack
                 if (exe == null) return "No encuentro el programa «Docker Desktop». Ábrelo desde el menú Inicio (o indica la ruta de docker.exe en «Carpetas»).";
                 Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true });
             }
+            else if (Linux)
+            {
+                if (await ArreglarDockerLinuxAsync() is { } aviso) return aviso;
+            }
             else if (Mac)
             {
                 if (Directory.Exists(OrbStackApp) || File.Exists(OrbStackCLI))
@@ -689,7 +700,6 @@ public sealed class LocalStack
                 else
                     Process.Start("open", new[] { "-a", "Docker" });
             }
-            else return "En Linux, enciende el servicio con: sudo systemctl start docker";
         }
         catch (Exception e) { return "No pude abrir Docker: " + e.Message; }
         for (int i = 0; i < 30; i++)
@@ -718,22 +728,6 @@ public sealed class LocalStack
         return "Docker sigue encendido: ciérralo desde su icono en la bandeja del sistema.";
     }
 
-    public async Task<string?> StartContainerAsync()
-    {
-        // Si el contenedor existe pero tiene configuración antigua (NIM en la nube en lugar de local),
-        // lo recrea automáticamente con los parámetros correctos. Así el usuario nunca tiene que hacer nada manual.
-        var envCheck = await RunAsync(DockerExe ?? "docker", new[] { "inspect", "--format", "{{json .Config.Env}}", ContainerName }, 10_000);
-        if (envCheck.code == 0 && !envCheck.output.Contains("MOTOR_NIM_BASE=http://host.docker.internal:8780/v1"))
-        {
-            var recreando = await StopContainerAsync();
-            if (recreando != null) return recreando;
-            var creado = await CreateContainerAsync();
-            if (creado != null) return creado;
-        }
-        var r = await RunAsync(DockerExe ?? "docker", new[] { "start", ContainerName }, 30_000);
-        return r.code == 0 ? null : "No pude encender el contenedor: " + r.output.Trim();
-    }
-
     public async Task<string?> StopContainerAsync()
     {
         var r = await RunAsync(DockerExe ?? "docker", new[] { "stop", ContainerName }, 40_000);
@@ -746,32 +740,6 @@ public sealed class LocalStack
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var cands = new[] { Environment.GetEnvironmentVariable("WICHI_MOTOR_DIR"), @"D:\Wichi\motor", @"C:\Wichi\motor", Path.Combine(home, "Wichi", "motor") };
         return cands.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c) && File.Exists(Path.Combine(c, "src", "server.js")) && File.Exists(Path.Combine(c, "Dockerfile")));
-    }
-
-    /// <summary>Crea el contenedor «wichi-motor» (construye la imagen de Wichinion si no existe) con una carpeta de trabajo y una contraseña que se guarda en el almacén seguro.</summary>
-    public async Task<string?> CreateContainerAsync()
-    {
-        if (DockerExe == null) return "Docker no está disponible.";
-        if (await FindContainerAsync() is { } ya) { ContainerName = ya.name; return $"Ya tienes un contenedor de Wichinion («{ya.name}»): no hace falta crear otro. Enciéndelo."; }
-        Directory.CreateDirectory(WorkspaceDir);
-        if (!await HasMotorImageAsync())
-        {
-            var dir = FindMotorDir();
-            if (dir == null) return "No encuentro la carpeta de Wichinion (la que tiene src\\server.js y el Dockerfile). Indica su ruta con la variable WICHI_MOTOR_DIR.";
-            var b = await RunAsync(DockerExe, new[] { "build", "-t", "wichi-motor", dir }, 900_000); // la primera vez descarga la imagen base de Node
-            if (b.code != 0) return "No pude preparar la imagen de Wichinion: " + string.Join("\n", b.output.Trim().Split('\n').TakeLast(4));
-        }
-        var pw = _secrets.Get("local:password") ?? Wichi.Core.Passwords.Generate();
-        _secrets.Set("local:password", pw);
-        var extra = new List<string>();
-        if (PantallaToken() is { } tk) { extra.Add("-e"); extra.Add($"MOTOR_PANTALLA_URL=http://host.docker.internal:{PantallaPort}/mcp"); extra.Add("-e"); extra.Add("MOTOR_PANTALLA_TOKEN=" + tk); }
-        var r = await RunAsync(DockerExe, new[]
-        {
-            // Solo este equipo: sin "127.0.0.1:" delante, Docker publica en 0.0.0.0 (toda la LAN y la red de Tailscale), igual que si no hubiera contraseña.
-            "create", "--name", ContainerName, "-p", $"127.0.0.1:{ServerPort}:4097", "-v", "wichi-motor-data:/data", "-v", WorkspaceDir + ":/workspace",
-            "-e", "MOTOR_PASSWORD=" + pw, "-e", "MOTOR_NIM_BASE=http://host.docker.internal:8780/v1", "--add-host", "host.docker.internal:host-gateway", "--restart", "unless-stopped",
-        }.Concat(extra).Append("wichi-motor"), 120_000);
-        return r.code == 0 ? null : "No pude crear el contenedor: " + r.output.Trim();
     }
 
     public async Task<string?> StartNodeAsync(string? dir, string script, int port, string name)

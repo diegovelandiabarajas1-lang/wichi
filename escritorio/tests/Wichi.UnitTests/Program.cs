@@ -7,6 +7,7 @@ try
 {
     UpdaterTests.Run();
     SettingsTests.Run();
+    ReparacionTests.Run();
     Console.WriteLine("========================================================================");
     Console.WriteLine("✅ Todas las pruebas del Grupo 1 pasaron correctamente.");
 }
