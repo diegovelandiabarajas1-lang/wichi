@@ -44,7 +44,7 @@ object AluLocal {
                 }
                 t.startsWith("potencia") -> operarBinaria(t, "potencia") { a, b ->
                     if (b.scale() > 0 || b.compareTo(BigDecimal.valueOf(100)) > 0) throw ArithmeticException("exponente fuera de rango")
-                    a.pow(b.intValue(), ctx)
+                    a.pow(b.toInt(), ctx)
                 }
                 t.startsWith("modulo") -> operarBinaria(t, "modulo") { a, b ->
                     if (b.signum() == 0) throw ArithmeticException("módulo por cero")
@@ -67,22 +67,22 @@ object AluLocal {
                 }
                 t.startsWith("sen") -> {
                     val n = extraerNumero(t.substringAfter("sen(", ")"))
-                    BigDecimal.valueOf(Math.sin(Math.toRadians(n.toDouble())))
+                    BigDecimal.valueOf(Math.sin(Math.toRadians(n.toDouble()))).stripTrailingZeros().toPlainString()
                 }
                 t.startsWith("cos") -> {
                     val n = extraerNumero(t.substringAfter("cos(", ")"))
-                    BigDecimal.valueOf(Math.cos(Math.toRadians(n.toDouble())))
+                    BigDecimal.valueOf(Math.cos(Math.toRadians(n.toDouble()))).stripTrailingZeros().toPlainString()
                 }
                 t.startsWith("tan") -> {
                     val n = extraerNumero(t.substringAfter("tan(", ")"))
-                    BigDecimal.valueOf(Math.tan(Math.toRadians(n.toDouble())))
+                    BigDecimal.valueOf(Math.tan(Math.toRadians(n.toDouble()))).stripTrailingZeros().toPlainString()
                 }
                 t.startsWith("redondear") -> {
                     val partes = t.substringAfter("redondear(", ")").split(",")
                     if (partes.size != 2) throw IllegalArgumentException("formato: redondear(numero, decimales)")
                     val n = extraerNumero(partes[0])
                     val d = partes[1].trim().toInt()
-                    n.setScale(d, RoundingMode.HALF_UP)
+                    n.setScale(d, RoundingMode.HALF_UP).toPlainString()
                 }
                 else -> "Operación no reconocida. Usa: suma, resta, multiplicacion, division, potencia, modulo, raiz, log, ln, sen, cos, tan, redondear."
             }
@@ -119,11 +119,11 @@ object AluLocal {
     }
 
     private fun log10(n: BigDecimal): String {
-        BigDecimal.valueOf(Math.log10(n.toDouble()))
+        return BigDecimal.valueOf(Math.log10(n.toDouble())).stripTrailingZeros().toPlainString()
     }
 
     private fun ln(n: BigDecimal): String {
-        BigDecimal.valueOf(Math.log(n.toDouble()))
+        return BigDecimal.valueOf(Math.log(n.toDouble())).stripTrailingZeros().toPlainString()
     }
 
     /** Parsea un número que puede venir con paréntesis, espacios, etc. */

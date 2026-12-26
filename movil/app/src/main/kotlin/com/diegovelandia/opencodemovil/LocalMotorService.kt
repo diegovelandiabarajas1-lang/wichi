@@ -43,8 +43,10 @@ class LocalMotorService : Service() {
     /** Cola global de eventos SSE. */
     private val sseEventQueue = java.util.concurrent.ArrayBlockingQueue<String>(100)
 
-    /** Puerto local del motor Wichinion embebido. */
-    const val PORT = 4097
+    companion object {
+        /** Puerto local del motor Wichinion embebido. */
+        const val PORT = 4097
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -109,7 +111,7 @@ class LocalMotorService : Service() {
                     if (idx >= 0) headers[line.substring(0, idx).trim()] = line.substring(idx + 1).trim()
                 }
 
-                # Si es SSE, manejar de forma especial (conexi??n persistente)
+                // Si es SSE, manejar de forma especial (conexión persistente)
                 if (path.startsWith("/api/event")) {
                     manejarSse(client, writer, headers)
                     return@use
