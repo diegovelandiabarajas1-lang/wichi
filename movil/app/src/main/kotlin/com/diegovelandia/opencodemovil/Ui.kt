@@ -112,10 +112,9 @@ fun App(vm: AppViewModel) {
             Screen.Sessions -> SessionsScreen(vm)
             is Screen.Chat -> ChatScreen(vm, s.id)
             Screen.Settings -> SettingsScreen(vm)
-            Screen.Setup -> ServerSetupScreen(vm)
+            Screen.Setup -> PantallaConfiguracionLocal(vm)
             Screen.Account -> CuentaScreen(vm)
-            Screen.Hosting -> HostingScreen(vm)
-            Screen.Vps -> VpsScreen(vm)
+            Screen.ConectarPc -> ConectarPcScreen(vm)
             Screen.Usage -> ConsumoScreen(vm)
             Screen.Home -> if (vm.needsKey == true && !vm.welcomeDismissed && !vm.restaurandoClave) WelcomeKey(vm) else HomeScreen(vm)
         }
@@ -126,26 +125,20 @@ fun App(vm: AppViewModel) {
             title = { Text("Servidor desconectado") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    if (vm.isCloudServer) {
-                        Text("Lo siento, el servidor en la nube está dormido o desconectado.")
-                        Text("Pulsa Encender: despertarlo tarda cerca de 1 minuto.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    } else {
-                        Text("Lo siento, tu servidor está apagado o desconectado.")
-                        Text("Revisa que esté encendido y que tengas internet, y pulsa Reintentar.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Text("El motor local no está disponible en este celular.")
+                    Text("Revisa que Wichi esté ejecutándose y pulsa Reintentar.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     vm.pcOffDialog = false
-                    if (vm.isCloudServer) vm.wakeAndConnect()
-                    else if (vm.screen == Screen.Connect) vm.connect() else vm.onForeground()
-                }) { Text(if (vm.isCloudServer) "Encender" else "Reintentar") }
+                    if (vm.screen == Screen.Connect) vm.connect() else vm.onForeground()
+                }) { Text("Reintentar") }
             },
             dismissButton = { TextButton(onClick = { vm.pcOffDialog = false }) { Text("Cerrar") } },
         )
     }
-    if (vm.waking) {
+    if (false) {
         AlertDialog(
             onDismissRequest = {},
             title = { Text("Encendiendo el servidor…") },
@@ -226,14 +219,12 @@ fun ConnectScreen(vm: AppViewModel) {
             Text("Wichi", style = MaterialTheme.typography.headlineMedium)
             Spacer(Modifier.height(4.dp))
             Text(
-                "Conecta con tu servidor Wichinion (en Render o en tu VPS). La clave de NVIDIA se queda en el servidor.",
+                "Wichi corre en este celular con el motor Wichinion embebido. Tu contraseña y la clave de NVIDIA se quedan en tu dispositivo.",
                 style = MaterialTheme.typography.bodyMedium,
             )
-            if (vm.servers.any { it.kind == "cowork" }) {
-                Spacer(Modifier.height(16.dp))
-                Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
-                    InterruptorServidor(vm)
-                }
+            Spacer(Modifier.height(16.dp))
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                InterruptorServidor(vm)
             }
             if (vm.servers.isNotEmpty()) {
                 Spacer(Modifier.height(20.dp))
@@ -400,7 +391,7 @@ fun SessionsScreen(vm: AppViewModel) {
                 TextButton(onClick = {
                     newDialog = false
                     val destino = vm.servers.firstOrNull { it.url == cuentaUrl }
-                    if (destino != null) vm.startSessionOn(destino, dir.trim().ifBlank { "/workspace" }) else vm.startSession(vm.serverKind, dir.trim().ifBlank { "/workspace" })
+                    if (destino != null) vm.startSessionOn(destino, dir.trim().ifBlank { "/workspace" }) else vm.startSession(dir.trim().ifBlank { "/workspace" })
                 }) { Text("Crear") }
             },
             dismissButton = { TextButton(onClick = { newDialog = false }) { Text("Cancelar") } },

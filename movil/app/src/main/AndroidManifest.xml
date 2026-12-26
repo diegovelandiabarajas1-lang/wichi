@@ -90,5 +90,10 @@
                 <action android:name="android.service.notification.NotificationListenerService" />
             </intent-filter>
         </service>
+        <service
+            android:name=".LocalMotorService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync">
+        </service>
     </application>
 </manifest>

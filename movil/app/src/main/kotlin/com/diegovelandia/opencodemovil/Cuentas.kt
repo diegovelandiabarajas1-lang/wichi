@@ -2,17 +2,14 @@ package com.diegovelandia.opencodemovil
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -34,17 +31,16 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
 
-/** El ícono del tipo de cuenta. El tipo (nube o VPS) NO decide el nombre: lo pone la persona. */
-fun iconoTipo(kind: String) = if (kind == "cowork") "Nube:" else "VPS:"
+/** El ícono del tipo de cuenta (ahora solo «local»). */
+fun iconoTipo(kind: String) = "Wichi:"
 
-/** Añadir una cuenta: nombre que elige la persona, tipo (solo informa cómo conectar), dirección y contraseña. También acepta un QR. */
+/** Añadir una cuenta local (Wichinion embebido en este celular). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddAccountDialog(vm: AppViewModel, onClose: () -> Unit) {
     val ctx = LocalContext.current
     var nombre by rememberSaveable { mutableStateOf("") }
-    var tipo by rememberSaveable { mutableStateOf("cowork") }
-    var direccion by rememberSaveable { mutableStateOf("") }
+    var direccion by rememberSaveable { mutableStateOf(Servers.LOCAL_URL) }
     var clave by rememberSaveable { mutableStateOf("") }
     var mostrar by remember { mutableStateOf(false) }
     var aviso by remember { mutableStateOf<String?>(null) }
@@ -56,10 +52,9 @@ fun AddAccountDialog(vm: AppViewModel, onClose: () -> Unit) {
                 val s = Servers.parseLink(b.rawValue ?: "")
                 if (s == null) aviso = "Ese QR no es de Wichi."
                 else {
-                    // El QR trae dirección, contraseña y tipo; el nombre solo se rellena si la persona no escribió uno.
                     val n = nombre.ifBlank { s.name }
                     onClose()
-                    vm.addAccount(n, s.kind, s.url, s.password)
+                    vm.addAccountLocal(n, s.url, s.password)
                 }
             }
             .addOnFailureListener { e -> aviso = "No se pudo abrir el escáner: " + (e.message ?: "error") }
@@ -67,7 +62,7 @@ fun AddAccountDialog(vm: AppViewModel, onClose: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text("Añadir cuenta") },
+        title = { Text("Añadir cuenta local") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
@@ -78,21 +73,11 @@ fun AddAccountDialog(vm: AppViewModel, onClose: () -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = tipo == "cowork", onClick = { tipo = "cowork" }, label = { Text("En la nube") })
-                    FilterChip(selected = tipo == "vps", onClick = { tipo = "vps" }, label = { Text("Mi VPS") })
-                }
-                Text(
-                    if (tipo == "cowork") "Servidor en la nube, por ejemplo en Render (dirección https://…). El tipo solo indica cómo conectar; el nombre es el que escribiste."
-                    else "Tu propio VPS con Wichinion (dirección https://…, la que pusiste en el paso de HTTPS). Se conecta con el usuario y la contraseña de tu cuenta.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
                 OutlinedTextField(
                     value = direccion,
                     onValueChange = { direccion = it.trim(); aviso = null },
                     label = { Text("Dirección") },
-                    placeholder = { Text(if (tipo == "cowork") "https://…onrender.com" else "https://wichi.midominio.com") },
+                    placeholder = { Text("http://127.0.0.1:4097") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -113,12 +98,8 @@ fun AddAccountDialog(vm: AppViewModel, onClose: () -> Unit) {
             TextButton(
                 enabled = direccion.isNotBlank() && clave.isNotBlank(),
                 onClick = {
-                    if (tipo == "cowork" && !direccion.startsWith("http") && !direccion.contains(".")) {
-                        aviso = "La dirección de la nube debe verse como https://algo.onrender.com"
-                    } else {
-                        onClose()
-                        vm.addAccount(nombre, tipo, direccion, clave)
-                    }
+                    onClose()
+                    vm.addAccountLocal(nombre, direccion, clave)
                 },
             ) { Text("Añadir y conectar") }
         },
@@ -141,7 +122,7 @@ fun RenameAccountDialog(vm: AppViewModel, s: Server, onClose: () -> Unit) {
     )
 }
 
-/** Selector de cuenta (va dentro de la barra de escritura): muestra el nombre que puso la persona, no el modo. */
+/** Selector de cuenta (va dentro de la barra de escritura): muestra el nombre que puso la persona. */
 @Composable
 fun CuentaChip(vm: AppViewModel, elegida: Server?, onPick: (Server) -> Unit, onAdd: () -> Unit) {
     var abierto by remember { mutableStateOf(false) }
@@ -162,7 +143,7 @@ fun CuentaChip(vm: AppViewModel, elegida: Server?, onPick: (Server) -> Unit, onA
         DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
             vm.servers.forEach { s ->
                 DropdownMenuItem(
-                    text = { Column { Text(iconoTipo(s.kind) + " " + s.name); Text(if (s.kind == "cowork") "En la nube" else "Mi VPS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+                    text = { Column { Text(iconoTipo(s.kind) + " " + s.name); Text("Local", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
                     onClick = { abierto = false; onPick(s) },
                 )
             }

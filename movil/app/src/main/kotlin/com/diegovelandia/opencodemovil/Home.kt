@@ -242,30 +242,19 @@ fun Composer(
     }
 }
 
-/** Selector Cloud / Mi VPS (va dentro de la barra de escritura, como el selector de modelo de otros chats). */
+/** Selector de servidor local (ya no hay Cloud ni VPS: todo corre en este celular). */
 @Composable
 fun ModeChip(kind: String, onPick: (String) -> Unit) {
-    var open by remember { mutableStateOf(false) }
     Box {
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            modifier = Modifier.clickable { open = true },
+            modifier = Modifier.clickable { },
         ) {
             Text(
-                (if (kind == "cowork") "Cloud" else "Mi VPS") + "  ▾",
+                "Local  ▾",
                 Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                 style = MaterialTheme.typography.labelLarge,
-            )
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Column { Text("Cloud"); Text("Servidor en la nube (Render)", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-                onClick = { open = false; onPick("cowork") },
-            )
-            DropdownMenuItem(
-                text = { Column { Text("Mi VPS"); Text("Tu propio servidor, siempre encendido", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
-                onClick = { open = false; onPick("vps") },
             )
         }
     }
@@ -313,11 +302,26 @@ fun HomeScreen(vm: AppViewModel) {
                     input = input,
                     onInput = { input = it },
                     placeholder = "Pregúntale a Wichi",
-                    onSend = { val t = input; input = ""; val c = cuenta; if (c != null) vm.startWithOn(c, t) else vm.startWith(vm.serverKind, t) },
+                    onSend = { val t = input; input = ""; val c = cuenta; if (c != null) vm.startWithOn(c, t) else vm.startWith(t) },
                     modeChip = { CuentaChip(vm, cuenta, onPick = { cuenta = it }, onAdd = { añadirCuenta = true }) },
                 )
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        modifier = Modifier.clickable { vm.screen = Screen.ConectarPc },
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
+                            androidx.compose.foundation.Image(
+                                painter = androidx.compose.ui.res.painterResource(R.drawable.logo_wichi),
+                                contentDescription = "Conectar PC",
+                                modifier = Modifier.size(24.dp),
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text("Conectar a mi PC", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                        }
+                    }
                     listOf("Resume un archivo", "Depura un error", "Compara dos opciones", "Explícame este código").forEach { s ->
                         Surface(shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.clickable { input = "$s: " }) {
                             Text(s, Modifier.padding(horizontal = 14.dp, vertical = 9.dp), style = MaterialTheme.typography.labelLarge)

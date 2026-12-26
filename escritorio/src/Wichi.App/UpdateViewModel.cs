@@ -35,7 +35,7 @@ public partial class UpdateViewModel : ObservableObject
         try
         {
             Status = "Buscando actualizaciones...";
-            var update = await _updateService.CheckForUpdatesAsync("0.5.65");
+            var update = await _updateService.CheckForUpdatesAsync(typeof(UpdateViewModel).Assembly.GetName().Version?.ToString(3) ?? "0.0.0");
             if (update == null)
             {
                 Status = "Ya tienes la última versión.";

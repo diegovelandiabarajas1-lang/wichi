@@ -1,0 +1,130 @@
+name: Build Wichi desktop artifacts
+
+# Compila y deja los paquetes como artefactos de Actions. No toca ninguna Release.
+on:
+  push:
+    branches: ['release-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Una sola version (csproj = Gradle = rama)
+        run: |
+          V=$(grep -oPm1 '(?<=<Version>)[^<]+' escritorio/src/Wichi.App/Wichi.App.csproj)
+          G=$(grep -oPm1 '(?<=versionName = ")[^"]+' movil/app/build.gradle.kts)
+          echo "csproj=$V gradle=$G ref=$GITHUB_REF_NAME"
+          test "$V" = "$G"
+          case "$GITHUB_REF_NAME" in release-v*) test "$GITHUB_REF_NAME" = "release-v$V" ;; esac
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+  linux:
+    needs: version
+    runs-on: ubuntu-22.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Pruebas unitarias
+        run: dotnet run --project escritorio/tests/Wichi.UnitTests -c Release
+      - name: Paquete zip
+        run: bash escritorio/empaquetar.sh
+      - name: tar.gz y deb
+        run: |
+          set -e
+          mkdir -p out
+          cp escritorio/dist/Wichi-linux-x64.zip out/
+          tar -czf out/Wichi-linux-x64.tar.gz --owner=0 --group=0 -C escritorio/dist Wichi-linux-x64
+          D=$(mktemp -d)
+          chmod 755 "$D"
+          mkdir -p "$D/DEBIAN" "$D/opt" "$D/usr/bin" "$D/usr/share/applications"
+          cp -r escritorio/dist/Wichi-linux-x64 "$D/opt/wichi"
+          cp escritorio/src/Wichi.App/Assets/wichi.png "$D/opt/wichi/wichi.png"
+          printf '#!/bin/sh\nexec /opt/wichi/Wichi.sh "$@"\n' > "$D/usr/bin/wichi"
+          chmod 755 "$D/usr/bin/wichi"
+          printf '[Desktop Entry]\nType=Application\nName=Wichi\nExec=wichi\nIcon=/opt/wichi/wichi.png\nCategories=Utility;Development;\n' > "$D/usr/share/applications/wichi.desktop"
+          printf 'Package: wichi\nVersion: %s\nArchitecture: amd64\nMaintainer: Wichi\nDepends: libc6, libstdc++6, libssl3 | libssl1.1, libicu70 | libicu72 | libicu74 | libicu76, libx11-6, libice6, libsm6, libfontconfig1\nDescription: Wichi, asistente de IA de escritorio\n' "$VERSION" > "$D/DEBIAN/control"
+          dpkg-deb --root-owner-group --build "$D" "out/wichi_${VERSION}_amd64.deb"
+          dpkg-deb --info out/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64
+          path: out/*
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Paquete zip
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File escritorio/empaquetar.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: escritorio/dist/Wichi-win-x64.zip
+          if-no-files-found: error
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publicar (osx-arm64)
+        run: dotnet publish escritorio/src/Wichi.App -c Release -r osx-arm64 --self-contained -p:PublishSingleFile=true -o publish/macos
+      - name: Armar Wichi-macOS.app
+        run: |
+          set -e
+          APP=publish/Wichi-macOS.app/Contents
+          mkdir -p "$APP/MacOS" "$APP/Resources"
+          # todo lo publicado: el ejecutable y sus .dylib (Avalonia, Skia, HarfBuzz)
+          cp -R publish/macos/. "$APP/MacOS/"
+          rm -f "$APP"/MacOS/*.pdb
+          chmod +x "$APP/MacOS/Wichi"
+          ls "$APP/MacOS"/*.dylib
+          cp escritorio/src/Wichi.App/Assets/wichi.png "$APP/Resources/Wichi.png"
+          cat > "$APP/Info.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>CFBundleExecutable</key><string>Wichi</string>
+          <key>CFBundleIdentifier</key><string>com.diegovelandiabarajas1-lang.wichi</string>
+          <key>CFBundleName</key><string>Wichi</string>
+          <key>CFBundlePackageType</key><string>APPL</string>
+          <key>CFBundleVersion</key><string>$VERSION</string>
+          <key>CFBundleShortVersionString</key><string>$VERSION</string>
+          <key>CFBundleIconFile</key><string>Wichi</string>
+          <key>NSHighResolutionCapable</key><true/>
+          </dict></plist>
+          EOF
+          plutil -lint "$APP/Info.plist"
+          # firma ad-hoc (no sustituye a Developer ID ni a la notarizacion)
+          codesign --force --deep --sign - publish/Wichi-macOS.app
+          codesign --verify --deep --strict publish/Wichi-macOS.app
+          mkdir -p out
+          tar -czf out/Wichi-macOS.tar.gz -C publish Wichi-macOS.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-arm64
+          path: out/*
+          if-no-files-found: error

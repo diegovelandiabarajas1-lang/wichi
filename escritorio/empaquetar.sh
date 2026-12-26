@@ -22,9 +22,9 @@ mkdir -p "$SALIDA/dotnet/host/fxr"
 mkdir -p "$SALIDA/dotnet/shared/Microsoft.NETCore.App"
 
 # Encontrar runtime .NET 8 instalado
-DOTNET_ROOT="${DOTNET_ROOT:-$HOME/.dotnet}"
-if [ -z "$DOTNET_ROOT" ]; then
-    DOTNET_ROOT="/usr/share/dotnet"
+# (DOTNET_ROOT si está definido; si no, la carpeta del comando dotnet que haya en el PATH)
+if [ -z "${DOTNET_ROOT:-}" ]; then
+    DOTNET_ROOT="$(dirname "$(readlink -f "$(command -v dotnet)")")"
 fi
 
 RT_DIR=$(ls -d "$DOTNET_ROOT/shared/Microsoft.NETCore.App/8.0."* 2>/dev/null | tail -1)

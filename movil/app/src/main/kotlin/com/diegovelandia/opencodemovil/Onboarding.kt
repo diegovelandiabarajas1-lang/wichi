@@ -5,6 +5,8 @@ package com.diegovelandia.opencodemovil
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -30,6 +32,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Divider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +54,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
+import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 
 /** La cuenta de Wichi en este teléfono: nombre + contraseña. Son también el usuario y la contraseña de tu servidor Wichinion. */
 data class Usuario(val nombre: String, val clave: String)
@@ -222,80 +228,162 @@ private fun OpcionGrande(icono: Int, titulo: String, texto: String, onClick: () 
 }
 
 @Composable
-fun HostingScreen(vm: AppViewModel) {
+/** Pantalla de bienvenida para el modo local: Wichinion corre embebido en este celular. */
+fun PantallaBienvenidaLocal(vm: AppViewModel) {
+    FondoGuia {
+        Spacer(Modifier.height(12.dp))
+        Image(painterResource(R.drawable.wichi_w), contentDescription = null, modifier = Modifier.size(64.dp))
+        vm.usuario?.let { Text("Hola, ${it.nombre}", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text(
+            "Wichi está listo para usarse en este celular.",
+            style = MaterialTheme.typography.headlineSmall,
+        )
+        Text(
+            "El motor Wichinion corre localmente dentro de tu teléfono. No necesitas Render, ni VPS, ni tener una PC prendida.",
+            style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text("Las herramientas ALU y Búsqueda Web están integradas al motor para el modelo de IA.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = { vm.screen = Screen.Home }) {
+            Text("Comenzar a usar Wichi")
+        }
+        if (vm.servers.isNotEmpty()) TextButton(onClick = { vm.screen = Screen.Home }) { Text("← Volver") }
+    }
+}
+
+// ───────────────────────── Conectar a mi PC (Tailscale) ─────────────────────────
+@Composable
+fun ConectarPcScreen(vm: AppViewModel) {
+    val ctx = LocalContext.current
+    var direccion by rememberSaveable { mutableStateOf("") }
+    var clave by rememberSaveable { mutableStateOf(vm.usuario?.clave ?: "") }
+    var aviso by remember { mutableStateOf<String?>(null) }
+    var tailscaleInstalado by remember { mutableStateOf(false) }
+
+    fun abrirTailscalePlayStore() {
+        try {
+            val pm = ctx.packageManager
+            val intent = pm.getLaunchIntentForPackage("com.tailscale.tailscale")
+            if (intent != null) {
+                tailscaleInstalado = true
+                ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } else {
+                throw Exception("no instalado")
+            }
+        } catch (_: Exception) {
+            val store = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=com.tailscale.tailscale"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try { ctx.startActivity(store) } catch (_: Exception) {
+                val web = Intent(Intent.ACTION_VIEW, Uri.parse("https://tailscale.com/download"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(web)
+            }
+        }
+    }
+
+    fun escanearQr() {
+        val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
+        GmsBarcodeScanning.getClient(ctx, opts).startScan()
+            .addOnSuccessListener { b ->
+                val s = Servers.parseLink(b.rawValue ?: "")
+                if (s == null) aviso = "Ese QR no es de Wichi."
+                else {
+                    vm.finishSetup(s.url, s.password, s.name, s.user, s.kind)
+                    vm.screen = Screen.Home
+                }
+            }
+            .addOnFailureListener { e -> aviso = "No se pudo abrir el escáner: " + (e.message ?: "error") }
+    }
+
     FondoGuia {
         Spacer(Modifier.height(12.dp))
         Image(painterResource(R.drawable.wichi_w), contentDescription = null, modifier = Modifier.size(56.dp))
         vm.usuario?.let { Text("Hola, ${it.nombre}", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         Text(
-            "Bueno, debido a que no usarás tu dispositivo actual para hostear el modelo o a Wichinion, necesitamos uno que sí.",
+            "Conectar a mi PC",
             style = MaterialTheme.typography.headlineSmall,
         )
-        Text("¿Dónde lo hospedamos?", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OpcionGrande(R.drawable.icono_render, "Render", "Gratis y sin tarjeta, listo en unos 5 minutos. Se duerme tras 15 minutos sin uso y tarda cerca de 1 minuto en despertar.") { vm.screen = Screen.Setup }
-        OpcionGrande(R.drawable.icono_vps, "Configurar VPS propio", "Tu propio servidor Linux: siempre encendido y con más control. Requiere un poco más de configuración; te guío paso a paso.") { vm.screen = Screen.Vps }
-        if (vm.servers.isNotEmpty()) TextButton(onClick = { vm.screen = Screen.Home }) { Text("← Volver") }
-    }
-}
-
-// ───────────────────────── Guía del VPS ─────────────────────────
-@Composable
-fun VpsScreen(vm: AppViewModel) {
-    val ctx = LocalContext.current
-    var ip by rememberSaveable { mutableStateOf("") }
-    var usuarioSsh by rememberSaveable { mutableStateOf("root") }
-    var dominio by rememberSaveable { mutableStateOf("") }
-    var direccion by rememberSaveable { mutableStateOf("") }
-    var aviso by remember { mutableStateOf<String?>(null) }
-    val cuenta = vm.usuario
-
-    fun copiarSiOk(ok: Boolean, texto: () -> String) {
-        if (!ok) { aviso = "Escribe la IP del VPS y el usuario SSH (solo letras, números, punto y guion)."; return }
-        aviso = null; copiarTexto(ctx, texto())
-    }
-
-    FondoGuia {
-        Spacer(Modifier.height(12.dp))
-        Image(painterResource(R.drawable.icono_vps), contentDescription = null, modifier = Modifier.size(64.dp))
-        Text("Configurar VPS propio", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Una guía de 6 pasos. Es la opción con más control: tu servidor, siempre encendido. Todos los comandos se copian con un botón; pégalos en una app de SSH del teléfono (por ejemplo Termius o JuiceSSH) o en la terminal de tu PC.",
+            "Usa Wichi de tu PC desde este celular por una red privada (Tailscale).",
             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        PasoGuia(1, "Consigue un VPS", "Cualquier proveedor sirve: pide un servidor con Ubuntu 22.04 o 24.04, al menos 1 GB de RAM y acceso SSH (root o un usuario con sudo). Anota su IP y escríbela aquí para que los comandos salgan completos.") {
-            OutlinedTextField(value = ip, onValueChange = { ip = it.trim(); aviso = null }, label = { Text("IP del VPS") }, placeholder = { Text("203.0.113.10") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(value = usuarioSsh, onValueChange = { usuarioSsh = it.trim(); aviso = null }, label = { Text("Usuario SSH") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Spacer(Modifier.height(12.dp))
+
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                "Paso 1: Instala Tailscale",
+                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "Instala Tailscale en tu PC y en este celular, y entra con la misma cuenta en ambos.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { abrirTailscalePlayStore() },
+                    enabled = !tailscaleInstalado,
+                ) {
+                    Text(if (tailscaleInstalado) "Tailscale instalado ✓" else "Abrir / Instalar Tailscale")
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+            Divider(color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.height(8.dp))
+
+            Text(
+                "Paso 2: Conecta tu PC",
+                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                "En tu PC, abre Wichi → Ajustes → Acceso desde fuera de casa → «QR para el celular». Escanea este código:",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    onClick = { escanearQr() },
+                ) {
+                    Text("Escanear QR del PC")
+                }
+            }
+            OutlinedTextField(
+                value = direccion,
+                onValueChange = { direccion = it.trim(); aviso = null },
+                label = { Text("O pega la dirección de Tailscale") },
+                placeholder = { Text("https://abc123.tailnet.ts.net o http://100.x.y.z:4097") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = clave,
+                onValueChange = { clave = it.trim(); aviso = null },
+                label = { Text("Contraseña de Wichi (la de tu PC)") },
+                singleLine = true,
+                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+                Button(
+                    enabled = direccion.isNotBlank() && clave.isNotBlank(),
+                    onClick = {
+                        val d = direccion
+                        if (!d.startsWith("http://") && !d.startsWith("https://")) {
+                            aviso = "La dirección debe empezar por http:// o https://"
+                        } else {
+                            aviso = null
+                            vm.finishSetup(d, clave, "Mi PC (Tailscale)", "opencode", "pc")
+                            vm.screen = Screen.Home
+                        }
+                    },
+                ) {
+                    Text("Conectar a mi PC")
+                }
+            }
             aviso?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         }
-        PasoGuia(2, "Conéctate al VPS", "Abre tu app de SSH, o PowerShell en tu PC, y pega este comando (te pedirá la contraseña del VPS).") {
-            FilledTonalButton(onClick = { copiarSiOk(VpsGuia.tokenSeguro(ip) && VpsGuia.tokenSeguro(usuarioSsh)) { VpsGuia.ssh(usuarioSsh, ip) } }) { Text("Copiar «Conectar»") }
-        }
-        PasoGuia(3, "Instala Node.js y Wichinion", "Ya dentro del VPS, pega este comando: instala Node.js y baja el código de Wichinion del repositorio público.") {
-            FilledTonalButton(onClick = { copiarTexto(ctx, VpsGuia.nodeYCodigo()) }) { Text("Copiar comando de instalación") }
-        }
-        PasoGuia(4, "Déjalo encendido como servicio", if (cuenta != null)
-            "Pega este script: instala Wichinion con tu usuario «${cuenta.nombre}» y la contraseña de tu cuenta (va dentro del script, por eso no se muestra). Queda encendido siempre y solo escucha dentro del VPS."
-        else "Primero inicia sesión en Wichi (el script usa tu nombre y contraseña).") {
-            Button(enabled = cuenta != null, onClick = { cuenta?.let { copiarTexto(ctx, VpsGuia.instalar(it.nombre, it.clave)) } }) { Text("Copiar script de instalación") }
-        }
-        PasoGuia(5, "Pon HTTPS (candado) con tu dominio", "Necesitas un dominio (o subdominio) que apunte a la IP del VPS; sin HTTPS tu contraseña viajaría sin cifrar. Escríbelo y pega el script: instala Caddy, saca el certificado gratis y abre los puertos 80 y 443.") {
-            OutlinedTextField(
-                value = dominio,
-                onValueChange = { dominio = it.trim(); aviso = null; if (VpsGuia.dominioValido(it) && direccion.isBlank()) direccion = "https://" + it.trim() },
-                label = { Text("Tu dominio") }, placeholder = { Text("wichi.midominio.com") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-            )
-            FilledTonalButton(onClick = {
-                if (!VpsGuia.dominioValido(dominio)) aviso = "Escribe un dominio válido, como wichi.midominio.com." else { aviso = null; copiarTexto(ctx, VpsGuia.https(dominio)) }
-            }) { Text("Copiar script de HTTPS") }
-        }
-        PasoGuia(6, "Conecta Wichi", "Escribe (o confirma) la dirección de tu servidor. Después de conectar, pega tu clave de NVIDIA en Ajustes para que el agente pueda responder.") {
-            OutlinedTextField(value = direccion, onValueChange = { direccion = it.trim(); aviso = null }, label = { Text("Dirección") }, placeholder = { Text("https://wichi.midominio.com") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Button(enabled = direccion.isNotBlank() && cuenta != null, onClick = {
-                if (!direccion.startsWith("https://") || direccion.length < 12) aviso = "La dirección debe empezar por https://"
-                else { aviso = null; cuenta?.let { vm.finishSetup("vps", direccion, it.clave, "Mi VPS", it.nombre) } }
-            }) { Text("Conectar") }
-        }
-        TextButton(onClick = { vm.screen = Screen.Hosting }) { Text("← Volver") }
+
+        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = { vm.screen = Screen.Home }) { Text("← Volver") }
     }
 }
 

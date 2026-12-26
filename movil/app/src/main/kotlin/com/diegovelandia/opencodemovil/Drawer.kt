@@ -75,24 +75,21 @@ private fun Fila(texto: String, seleccionado: Boolean = false, pista: String? = 
     }
 }
 
-/** Interruptor del servidor Cowork: muestra Encendido / Apagado / Encendiendo y permite despertarlo. */
+/** Indicador del motor local: muestra si el servidor Wichinion embebido está respondiendo. */
 @Composable
 fun InterruptorServidor(vm: AppViewModel, modifier: Modifier = Modifier) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val ocupado = vm.waking || vm.connecting
     val on = vm.servidorEncendido
-    val estado = when { ocupado -> "Encendiendo…"; on -> "Encendido (ON)"; else -> "Apagado (OFF)" }
     Row(modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Servidor Cowork", style = MaterialTheme.typography.bodyLarge)
-            Text(estado, style = MaterialTheme.typography.labelMedium, color = if (on) Color(0xFF81C995) else MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Motor local Wichinion", style = MaterialTheme.typography.bodyLarge)
+            Text(if (on) "Encendido (ON)" else "Apagado (OFF)", style = MaterialTheme.typography.labelMedium, color = if (on) Color(0xFF81C995) else MaterialTheme.colorScheme.onSurfaceVariant)
         }
         androidx.compose.material3.Switch(
-            checked = on || ocupado,
-            enabled = !ocupado,
+            checked = on,
+            enabled = on,
             onCheckedChange = { quiere ->
-                if (quiere) vm.encenderServidor()
-                else android.widget.Toast.makeText(ctx, "El servidor gratuito se duerme solo tras 15 min sin uso.", android.widget.Toast.LENGTH_LONG).show()
+                if (!quiere) android.widget.Toast.makeText(ctx, "El motor local corre siempre en este celular.", android.widget.Toast.LENGTH_LONG).show()
             },
         )
     }
@@ -142,6 +139,7 @@ fun PanelLateral(vm: AppViewModel, cerrar: () -> Unit) {
             Fila("Nueva conversación", seleccionado = vm.screen is Screen.Home) { vm.newChat(); cerrar() }
             Fila("Historial completo", icono = R.drawable.icono_historial) { vm.openHistory(); cerrar() }
             Fila("Consumo de tokens", seleccionado = vm.screen is Screen.Usage, icono = R.drawable.icono_consumo) { vm.openUsage(); cerrar() }
+            Fila("Conectar a mi PC", icono = R.drawable.logo_wichi) { vm.screen = Screen.ConectarPc; cerrar() }
         }
         Spacer(Modifier.height(10.dp))
         // Servidores (como los «cuadernos»)
@@ -150,8 +148,8 @@ fun PanelLateral(vm: AppViewModel, cerrar: () -> Unit) {
             Column(Modifier.padding(horizontal = 10.dp)) {
                 vm.servers.forEach { s ->
                     Fila(
-                        (if (s.kind == "cowork") "Nube · " else "") + s.name,
-                        icono = if (s.kind == "cowork") null else R.drawable.icono_vps,
+                        s.name,
+                        icono = R.drawable.logo_wichi,
                         seleccionado = s.url == vm.serverUrl,
                         pista = if (s.url == vm.serverUrl) "activo" else null,
                     ) { if (s.url != vm.serverUrl) vm.pickServer(s); cerrar() }
@@ -172,17 +170,17 @@ fun PanelLateral(vm: AppViewModel, cerrar: () -> Unit) {
             }
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        if (vm.serverKind == "cowork") InterruptorServidor(vm)
+        InterruptorServidor(vm)
         InterruptorHey(vm)
         // Pie: servidor activo y ajustes
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                Text((vm.serverName.firstOrNull()?.uppercaseChar() ?: 'O').toString(), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
+                Text((vm.serverName.firstOrNull()?.uppercaseChar() ?: 'W').toString(), color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(vm.serverName.ifBlank { "Servidor" }, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
-                Text(if (vm.serverKind == "cowork") "En la nube" else "Mi VPS", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Motor local en este celular", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Box(Modifier.size(44.dp).clip(CircleShape).clickable { vm.openSettings(); cerrar() }, contentAlignment = Alignment.Center) { Text("Ajustes", fontSize = 12.sp) }
         }

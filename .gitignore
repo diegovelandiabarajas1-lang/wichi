@@ -43,3 +43,13 @@ suite-*.log
 # Temporary
 *~
 *.tmp
+
+# Archivo local (no se sube)
+_archivo/
+
+# Claves y firma: nunca subir
+calve.txt
+Colibri/datos/clave-*.txt
+*.keystore
+*.jks
+local.properties

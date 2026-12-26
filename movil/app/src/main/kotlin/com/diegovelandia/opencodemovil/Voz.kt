@@ -267,15 +267,15 @@ class Voz(private val app: Application, private val vm: AppViewModel) {
 
     // ───────── Preguntarle al agente ─────────
     private fun alAgente(texto: String) {
-        if (vm.screen == Screen.Connect || vm.screen == Screen.Account || vm.screen == Screen.Hosting || vm.screen == Screen.Vps || vm.screen == Screen.Setup) {
-            hablar("Primero conecta tu servidor de Wichi.") { cerrar() }; return
+        if (vm.screen == Screen.Connect || vm.screen == Screen.Account || vm.screen == Screen.Setup) {
+            hablar("Primero conecta al motor local de Wichi.") { cerrar() }; return
         }
         estado = Estado.Pensando
         respuesta = "Pensando…"
         esperandoAgente = true
         // El agente recibe, ocultas en el chat, las instrucciones para poder pedir acciones del teléfono.
         val enviado = Acciones.PROTOCOLO + "\n" + texto
-        if (vm.current != null) vm.send(enviado) else vm.startWith(vm.serverKind, enviado)
+        if (vm.current != null) vm.send(enviado) else vm.startWith(enviado)
     }
 
     /** Vigila al agente: te lee la respuesta cuando termina y te pregunta en voz alta cuando pide permiso. */

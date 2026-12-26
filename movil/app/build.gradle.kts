@@ -6,13 +6,9 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-// Servidor Cowork por defecto (opcional): se lee de local.properties, que no se sube a git.
-//   cowork.url=https://opencode-movil.onrender.com
-//   cowork.password=...   (solo si quieres un APK que conecte sin pedir nada)
-val localProps = Properties().apply {
-    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
-}
-
+// Wichi 0.5.80 - Modo Local con Wichinion embebido (sin Cowork/Render)
+// La app trae el motor Wichinion corriendo localmente en el celular.
+// No necesita servidor externo ni PC prendido.
 android {
     namespace = "com.diegovelandia.opencodemovil"
     compileSdk = 37
@@ -21,22 +17,14 @@ android {
         applicationId = "com.diegovelandia.opencodemovil"
         minSdk = 26
         targetSdk = 36
-        versionCode = 79
-        versionName = "0.5.79"
+        versionCode = 80
+        versionName = "0.5.80"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
         }
-    }
-
-    defaultConfig {
-        // -Pcowork.url=... -Pcowork.password=... (lÃ­nea de comandos) manda sobre local.properties
-        val coworkUrl = (project.findProperty("cowork.url") as String?) ?: localProps.getProperty("cowork.url", "")
-        val coworkPassword = (project.findProperty("cowork.password") as String?) ?: localProps.getProperty("cowork.password", "")
-        buildConfigField("String", "COWORK_URL", "\"$coworkUrl\"")
-        buildConfigField("String", "COWORK_PASSWORD", "\"$coworkPassword\"")
     }
 
     compileOptions {

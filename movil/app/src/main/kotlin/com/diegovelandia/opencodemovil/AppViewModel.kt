@@ -69,10 +69,8 @@ sealed class Screen {
     data object Usage : Screen()
     /** «Hola, crea una cuenta» / «Iniciar sesión». */
     data object Account : Screen()
-    /** «¿Dónde lo hospedamos?»: Render o VPS propio. */
-    data object Hosting : Screen()
-    /** Guía paso a paso para configurar un VPS propio. */
-    data object Vps : Screen()
+    /** Conectar a tu propio Wichi de PC vía Tailscale. */
+    data object ConectarPc : Screen()
 }
 
 class AppViewModel(app: Application) : AndroidViewModel(app) {
@@ -166,7 +164,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         prefs.edit().putString("cuenta_nombre", u.nombre).putString("cuenta_clave", u.clave).apply()
         usuario = u
         cuentaError = null
-        screen = if (servers.isEmpty()) Screen.Hosting else Screen.Home
+        screen = Screen.Home
     }
 
     /** Crea la cuenta (con repetir contraseña) y pasa a «¿Dónde lo hospedamos?». */
@@ -195,10 +193,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     var screen by mutableStateOf<Screen>(Screen.Connect)
     var api by mutableStateOf<Api?>(null)
-    var serverUrl by mutableStateOf(prefs.getString("url", "") ?: "")
+    var serverUrl by mutableStateOf(prefs.getString("url", Servers.LOCAL_URL) ?: Servers.LOCAL_URL)
     var password by mutableStateOf(prefs.getString("password", "") ?: "")
-    var serverName by mutableStateOf("")
-    var serverKind by mutableStateOf("cowork")
+    var serverName by mutableStateOf("Wichi Local")
+    var serverKind by mutableStateOf("local")
     /** El usuario con el que se conecta al servidor activo («opencode» salvo en tu propio Wichinion). */
     var serverUser by mutableStateOf("opencode")
     /** Modo para el que falta configurar el servidor (muestra el asistente guiado). */
@@ -227,8 +225,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var keySavedNote by mutableStateOf(false)
     var servers by mutableStateOf(Servers.load(prefs))
     var connecting by mutableStateOf(false)
-    /** true mientras se espera a que despierte un servidor en la nube (plan gratuito). */
-    var waking by mutableStateOf(false)
+    /** true si el servidor/motor local está respondiendo. */
+    val servidorEncendido get() = api != null && !offline && !connecting
     var error by mutableStateOf<String?>(null)
 
     var sessions by mutableStateOf<List<SessionInfo>>(emptyList())
@@ -246,36 +244,44 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     private var lastDirectory by mutableStateOf(prefs.getString("dir", "/workspace") ?: "/workspace")
     val defaultDirectory get() = lastDirectory
 
-    /** Servidor Cowork que viene de fábrica en este APK (si Diego lo configuró al compilar). */
-    val coworkDefault: Server? = BuildConfig.COWORK_URL.takeIf { it.isNotBlank() }
-        ?.let { Server("Cowork", it, BuildConfig.COWORK_PASSWORD, "cowork") }
-
     init {
-        if (servers.none { it.kind == "cowork" } && coworkDefault != null && coworkDefault.password.isNotBlank()) {
-            servers = servers + coworkDefault
+        // Siempre asegurar al menos el servidor local por defecto.
+        if (servers.isEmpty()) {
+            val pw = prefs.getString("local_password", "") ?: ""
+            val local = Server("Wichi Local", Servers.LOCAL_URL, pw, "local", "opencode")
+            servers = listOf(local)
             Servers.save(prefs, servers)
-            if (serverUrl.isBlank() || password.isBlank()) {
-                serverUrl = coworkDefault.url
-                password = coworkDefault.password
-            }
         }
         servers.firstOrNull { it.url == serverUrl }?.let { serverName = it.name; serverKind = it.kind; serverUser = it.user }
-        serverName = servers.firstOrNull { it.url == serverUrl }?.name ?: ""
+        serverName = servers.firstOrNull { it.url == serverUrl }?.name ?: "Wichi Local"
+        serverKind = "local"
+        // Iniciar el motor Wichinion local embebido en este celular.
+        iniciarMotorLocal()
         if (serverUrl.isNotBlank() && password.isNotBlank()) connect()
-        else if (servers.isEmpty()) screen = if (usuario == null) Screen.Account else Screen.Hosting  // primera vez: cuenta y luego dónde hospedar Wichinion
+        else if (servers.isEmpty()) screen = if (usuario == null) Screen.Account else Screen.Home
     }
 
-    /** true cuando se perdió el contacto con el PC (se muestra una franja, no un aviso). */
+    /** Inicia el servicio de Wichinion local embebido en el celular (corre en 127.0.0.1:4097). */
+    private fun iniciarMotorLocal() {
+        try {
+            val intent = android.content.Intent(getApplication<Application>(), LocalMotorService::class.java)
+            getApplication<Application>().startService(intent)
+        } catch (_: Exception) {
+            // Si no se puede iniciar, la app seguirá intentando conectar y fallará con un mensaje claro.
+        }
+    }
+
+    /** true cuando se perdió el contacto con el motor local (se muestra una franja, no un aviso). */
     private var offlineState by mutableStateOf(false)
     var offline: Boolean
         get() = offlineState
         set(value) {
-            if (value && !offlineState) pcOffDialog = true   // aviso una sola vez por corte
+            if (value && !offlineState) pcOffDialog = true
             if (!value) pcOffDialog = false
             offlineState = value
         }
 
-    /** Ventana «Lo siento, la PC/Backend está apagado/desconectado». */
+    /** Ventana «El motor local no está disponible». */
     var pcOffDialog by mutableStateOf(false)
 
     private fun isNetwork(e: Throwable) =
@@ -285,7 +291,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (e !is ApiError && isNetwork(e)) {
             offline = true
             if (screen == Screen.Connect) {
-                error = "No se pudo conectar a $serverUrl. ¿El servidor está encendido y tienes internet?"
+                error = "No se pudo conectar al motor local en $serverUrl. Asegúrate de que Wichi esté ejecutándose en este celular."
             }
             return
         }
@@ -296,32 +302,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Al volver la app a primer plano: reconectar los eventos y refrescar lo que se ve. */
-    /** Botón «Encender»: despierta el servidor en la nube y vuelve a conectar. */
-    fun wakeAndConnect() {
-        pcOffDialog = false
-        if (api == null) connect() else {
-            val a = api ?: return
-            viewModelScope.launch {
-                waking = true
-                for (i in 1..4) if (a.awake()) break
-                waking = false
-                onForeground()
-            }
-        }
-    }
-
-    val isCloudServer get() = isCloud(serverUrl)
-
-    /** Estado del servidor Cowork para el interruptor: true = respondiendo. */
-    val servidorEncendido get() = api != null && !offline && !waking && !connecting
-
-    /** Interruptor «Encender»: si el servidor Cowork quedó dormido o apagado, lo despierta y conecta. */
-    fun encenderServidor() {
-        if (waking || connecting) return
-        val c = servers.firstOrNull { it.kind == "cowork" }
-        if (c != null && c.url != serverUrl) pickServer(c) else wakeAndConnect()
-    }
-
     fun onForeground() {
         if (api == null) return
         if (needsKey == null) checkKey()
@@ -331,7 +311,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     // ───────── Conexión ─────────
-    private fun isCloud(url: String) = url.trim().startsWith("https://")
 
     fun connect() {
         val a = Api(serverUrl, password, serverUser)
@@ -339,31 +318,19 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         error = null
         viewModelScope.launch {
             try {
-                if (isCloud(a.base)) {
-                    // Un servidor gratuito en la nube se duerme: la primera petición lo despierta (~1 min).
-                    waking = true
-                    var vivo = false
-                    for (i in 1..4) {
-                        if (a.awake()) { vivo = true; break }
-                    }
-                    waking = false
-                    if (!vivo) throw java.io.IOException("El servidor no despertó")
-                }
                 a.get("/api/info")
                 api = a
                 offline = false
                 prefs.edit().putString("url", a.base).putString("password", password).apply()
                 serverUrl = a.base
-                val nombre = serverName.ifBlank { Servers.defaultName(a.base) }
-                servers = servers.filterNot { it.url == a.base } + Server(nombre, a.base, password, serverKind, serverUser)
+                val nombre = serverName.ifBlank { "Wichi Local" }
+                servers = servers.filterNot { it.url == a.base } + Server(nombre, a.base, password, "local", serverUser)
                 Servers.save(prefs, servers)
                 serverName = nombre
-                if (Avisos.habilitado(getApplication())) Avisos.iniciar(getApplication())
                 screen = Screen.Home
                 startEvents()
                 loadSessions()
                 checkKeyNow()
-                restaurarConectores(a)
                 pendingNewDir?.let { d -> pendingNewDir = null; newSession(d) }
             } catch (e: Throwable) {
                 pendingNewDir = null
@@ -384,13 +351,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         connect()
     }
 
-    /** Elegir Cloud (Render) o Mi VPS al crear una sesión: cambia de servidor si hace falta y crea la sesión al conectar. */
-    fun startSession(kind: String, directory: String) {
+    /** Crear una sesión: usa el servidor local embebido en este celular. */
+    fun startSession(directory: String) {
         lastDirectory = directory
         prefs.edit().putString("dir", directory).apply()
-        val destino = servers.firstOrNull { it.kind == kind }
-            ?: (if (kind == "cowork") coworkDefault?.takeIf { it.password.isNotBlank() } else null)
-        if (destino == null) { pendingNewDir = directory; screen = if (kind == "vps") Screen.Vps else Screen.Hosting; return }
+        val destino = servers.firstOrNull { it.kind == "local" }
+        if (destino == null) { pendingNewDir = directory; return }
         if (api != null && serverUrl == destino.url) { newSession(directory); return }
         pendingNewDir = directory
         pickServer(destino)
@@ -415,13 +381,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         return "$b $n"
     }
 
-    /** Añade una cuenta con el nombre que la persona quiera y se conecta a ella. `kind` solo dice si es Cloud (Render) o Mi VPS. */
-    fun addAccount(nombre: String, kind: String, url: String, pw: String) {
-        val limpia = url.trim().let { if (it.startsWith("http")) it else "https://$it" }.trimEnd('/')
+    /** Añade una cuenta local (Wichinion embebido en este celular). */
+    fun addAccountLocal(nombre: String, url: String, pw: String) {
+        val limpia = url.trim().let { if (it.startsWith("http")) it else "http://$it" }.trimEnd('/')
         val nombreFinal = nombreLibre(nombre.ifBlank { Servers.defaultName(limpia) })
         setupKind = null
-        // En tu propio VPS el usuario es el nombre de tu cuenta; en Render (plantilla de siempre) sigue siendo «opencode».
-        pickServer(Server(nombreFinal, limpia, pw.trim(), kind, if (kind == "vps") (usuario?.nombre ?: "opencode") else "opencode"))
+        pickServer(Server(nombreFinal, limpia, pw.trim(), "local", "opencode"))
     }
 
     /** Cambia el nombre de una cuenta (solo el nombre: la dirección y el tipo no se tocan). */
@@ -432,11 +397,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (serverUrl == s.url) serverName = n
     }
 
-    /** Guarda lo que el asistente guiado reunió (IP o dirección + contraseña) y conecta. */
-    fun finishSetup(kind: String, url: String, pw: String, nombre: String? = null, user: String = "opencode") {
-        val limpia = url.trim().let { if (it.startsWith("http")) it else "https://$it" }.trimEnd('/')
+    /** Guarda lo que el asistente guiado reunió (dirección + contraseña) y conecta al motor local. */
+    fun finishSetup(url: String, pw: String, nombre: String? = null, user: String = "opencode", kind: String = "local") {
+        val limpia = url.trim().let { if (it.startsWith("http")) it else "http://$it" }.trimEnd('/')
         setupKind = null
-        pickServer(Server(nombreLibre(nombre ?: if (kind == "cowork") "Cowork" else "Mi VPS"), limpia, pw.trim(), kind, user.ifBlank { "opencode" }))
+        pickServer(Server(nombreLibre(nombre ?: "Wichi Local"), limpia, pw.trim(), kind, user.ifBlank { "opencode" }))
     }
 
     /** Pregunta al servidor si ya tiene una clave de NVIDIA (sin leer la clave). */
@@ -475,18 +440,22 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private var firstMessage: String? = null
 
-    /** Desde el inicio: crea una sesión en el modo elegido y envía el primer mensaje. */
-    fun startWith(kind: String, text: String) {
+    /** Desde el inicio: crea una sesión en el motor local y envía el primer mensaje. */
+    fun startWith(text: String) {
         val t = text.trim()
         firstMessage = t.ifEmpty { if (attachments.isNotEmpty()) "Mira el archivo adjunto." else null } ?: return
-        startSession(kind, defaultDirectory)
+        startSession(defaultDirectory)
     }
 
     /** Igual que [startWith], pero en la cuenta que la persona eligió por su nombre. */
     fun startWithOn(destino: Server, text: String) {
         val t = text.trim()
         firstMessage = t.ifEmpty { if (attachments.isNotEmpty()) "Mira el archivo adjunto." else null } ?: return
-        startSessionOn(destino, defaultDirectory)
+        lastDirectory = defaultDirectory
+        prefs.edit().putString("dir", defaultDirectory).apply()
+        if (api != null && serverUrl == destino.url) { newSession(defaultDirectory); return }
+        pendingNewDir = defaultDirectory
+        pickServer(destino)
     }
 
     fun forgetServer(s: Server) {
@@ -518,9 +487,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         screen = Screen.Connect
     }
 
-    /** Al salir de la app: un servidor en la nube debe poder dormirse (cada hora despierto gasta tus horas gratis). */
+    /** Al salir de la app: el motor local sigue corriendo en segundo plano. */
     fun onBackground() {
-        if (isCloud(serverUrl)) eventsJob?.cancel()
+        // No hay que apagar nada: el motor local sigue en el celular.
     }
 
     private fun startEvents() {
@@ -536,8 +505,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 if (api !== a) break
                 offline = true
-                delay(if (isCloud(a.base)) 20_000 else 3000)
-                // tras un corte, se recupera el estado por si se perdieron eventos
+                delay(3000)
                 current?.let { refreshChat(it.id) }
             }
         }
@@ -631,10 +599,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun ctx() = getApplication<Application>()
 
-    /** Servidores que pueden perder sus datos al reiniciarse: los de la nube (https) o los marcados como Cowork. */
-    private fun esEfimero(url: String) = isCloud(url) || servers.any { it.url == url.trim().trimEnd('/') && it.kind == "cowork" }
+    /** En el modo local el motor corre en este celular, así no hay pérdida de datos por reinicio externo. */
+    private fun esEfimero(url: String) = true
 
-    /** Copia la conversación en el teléfono (solo para servidores en la nube, que pueden perder sus datos). */
+    /** Copia la conversación en el teléfono (respaldo local opcional). */
     fun respaldar(id: String) {
         val a = api ?: return
         if (!esEfimero(a.base) || id.isBlank()) return
@@ -1362,7 +1330,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     var keyMsg by mutableStateOf<String?>(null)
 
-    /** Guarda una clave de NVIDIA en el SERVIDOR al que estás conectado (no se queda en el teléfono). */
+    /** Guarda una clave de NVIDIA en este teléfono (para que el motor local la use con NVIDIA NIM). */
     fun saveNvidiaKey(key: String, silencioso: Boolean = false) {
         val a = api ?: return
         val k = key.trim()
@@ -1370,12 +1338,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             try {
                 a.post("/api/integration/nvidia/connect/key", JSONObject().put("key", k).put("label", "OpenCode Móvil"))
-                if (esEfimero(a.base)) Secretos.guardarClave(ctx(), a.base, k)
-                dejarClaveParaScripts(a, k)
-                keyMsg = "Clave guardada en el servidor «${serverName.ifBlank { serverUrl }}»."
+                Secretos.guardarClave(ctx(), serverUrl, k)
+                keyMsg = "Clave de NVIDIA guardada en este celular."
                 models = emptyList()
                 needsKey = false
-                appManagedKey = true
                 if (silencioso) restauroClave = true else keySavedNote = true
                 try { fetchModels() } catch (_: Throwable) {}
                 preferredModel?.let { m -> if (current != null) switchModel(m) }
