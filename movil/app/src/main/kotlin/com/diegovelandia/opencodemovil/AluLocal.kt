@@ -32,7 +32,7 @@ object AluLocal {
 
     /** Ejecuta una operación aritmética y devuelve el resultado como texto. */
     fun ejecutar(texto: String): String {
-        val t = texto.trim().lowercase()
+        val t = java.text.Normalizer.normalize(texto.trim().lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
         return try {
             when {
                 t.startsWith("suma") -> operarBinaria(t, "suma") { a, b -> a.add(b, ctx) }
@@ -81,7 +81,7 @@ object AluLocal {
                     val partes = t.substringAfter("redondear(", ")").split(",")
                     if (partes.size != 2) throw IllegalArgumentException("formato: redondear(numero, decimales)")
                     val n = extraerNumero(partes[0])
-                    val d = partes[1].trim().toInt()
+                    val d = partes[1].trim().removeSuffix(")").trim().toInt()
                     n.setScale(d, RoundingMode.HALF_UP).toPlainString()
                 }
                 else -> "Operación no reconocida. Usa: suma, resta, multiplicacion, division, potencia, modulo, raiz, log, ln, sen, cos, tan, redondear."
@@ -93,7 +93,7 @@ object AluLocal {
 
     private fun operarBinaria(texto: String, etiqueta: String, op: (BigDecimal, BigDecimal) -> BigDecimal): String {
         val cuerpo = texto.substringAfter(etiqueta).trim()
-        val partes = cuerpo.split(Regex("[\\s+\\-*/^%]")).filter { it.isNotBlank() }
+        val partes = Regex("(?<![\\d.])-?\\d+(\\.\\d+)?").findAll(cuerpo).map { it.value }.toList()
         if (partes.size < 2) throw IllegalArgumentException("se necesitan dos números para $etiqueta")
         val a = extraerNumero(partes[0])
         val b = extraerNumero(partes[1])

@@ -255,6 +255,11 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         servers.firstOrNull { it.url == serverUrl }?.let { serverName = it.name; serverKind = it.kind; serverUser = it.user }
         serverName = servers.firstOrNull { it.url == serverUrl }?.name ?: "Wichi Local"
         serverKind = "local"
+        // La cuenta local usa la contraseña generada en este teléfono: es la única que el motor acepta.
+        val claveLocal = LocalMotorService.tokenLocal(app)
+        servers = servers.map { if (esMotorLocal(it.url)) it.copy(password = claveLocal) else it }
+        Servers.save(prefs, servers)
+        if (esMotorLocal(serverUrl)) { password = claveLocal; serverUser = "opencode" }
         // Iniciar el motor Wichinion local embebido en este celular.
         iniciarMotorLocal()
         if (serverUrl.isNotBlank() && password.isNotBlank()) connect()
@@ -312,12 +317,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     // ───────── Conexión ─────────
 
+    private fun esMotorLocal(url: String) = url.trim().trimEnd('/') == Servers.LOCAL_URL
+
     fun connect() {
+        if (esMotorLocal(serverUrl)) { password = LocalMotorService.tokenLocal(getApplication()); serverUser = "opencode" }
         val a = Api(serverUrl, password, serverUser)
         connecting = true
         error = null
         viewModelScope.launch {
             try {
+                // El motor de este teléfono puede tardar un instante en abrir el puerto.
+                if (esMotorLocal(a.base)) { var intentos = 0; while (intentos++ < 20 && !a.reachable()) delay(250) }
                 a.get("/api/info")
                 api = a
                 offline = false
