@@ -676,25 +676,19 @@ public sealed class VaultView : UserControl
         if (_v == null) return;
         Grid? layer = null;
         var on = _c.VaultAgentAccess;
-        var propio = _c.StartMode == "propio";
         var dockerCmd = $"-v \"{_v.Root}:/workspace/boveda\"";
         var col = Ui.VStack(12,
             Ui.Txt("El agente y tu base de conocimiento", 18, Ui.Text, FontWeight.SemiBold),
             Ui.Txt(on ? "El agente TIENE acceso a esta base." : "Ahora el agente NO tiene acceso a esta base.", 14, on ? Ui.Green : Ui.Muted, FontWeight.SemiBold),
             Ui.Txt("Para que el agente lea y escriba tus notas, la base debe estar en su carpeta de trabajo y debe saber cómo se usa (enlaces [[…]], no tocar .obsidian, no borrar sin confirmar). Al darle acceso, Wichi añade a tu base un archivo AGENTS.md (una sección marcada, que se puede quitar) y dos comandos en .opencode\\commands: /nota y /buscar-en-mi-base. No cambia ninguna de tus notas, y nada sale de este equipo.", 13, Ui.Muted));
-        if (propio)
-            col.Children.Add(Ui.Txt("Modo «Sin Docker»: la carpeta de trabajo del agente pasa a ser SOLO esta base (el agente no verá otras carpetas). Para que se aplique, apaga y vuelve a encender Wichinion en «Mi PC». Wichinion no permite carpetas extra por ahora.", 13, Ui.Muted));
-        else
-        {
-            col.Children.Add(Ui.Txt("Modo «Con Docker»: Wichi no recrea tu contenedor. Para que el agente vea la base hay que montarla al crear el contenedor, añadiendo esto a su comando (por ejemplo en crear-contenedor.ps1):", 13, Ui.Muted));
-            col.Children.Add(new SelectableTextBlock { Text = dockerCmd, FontFamily = Ui.Mono, FontSize = 12.5, Foreground = Ui.Text, TextWrapping = TextWrapping.Wrap });
-            col.Children.Add(Ui.Btn("Copiar", () => Cb.Set(dockerCmd), "tonal"));
-            col.Children.Add(Ui.Txt("Dentro del contenedor la base queda en /workspace/boveda.", 12.5, Ui.Muted));
-        }
+        col.Children.Add(Ui.Txt("Wichi no recrea tu contenedor. Para que el agente vea la base hay que montarla al crear el contenedor, añadiendo esto a su comando (por ejemplo en crear-contenedor.ps1):", 13, Ui.Muted));
+        col.Children.Add(new SelectableTextBlock { Text = dockerCmd, FontFamily = Ui.Mono, FontSize = 12.5, Foreground = Ui.Text, TextWrapping = TextWrapping.Wrap });
+        col.Children.Add(Ui.Btn("Copiar", () => Cb.Set(dockerCmd), "tonal"));
+        col.Children.Add(Ui.Txt("Dentro del contenedor la base queda en /workspace/boveda.", 12.5, Ui.Muted));
         col.Children.Add(Overlays.Buttons(
             Ui.Btn("Cerrar", () => Overlays.Close(layer!), "text"),
             on ? Ui.Btn("Quitar acceso", () => { _c.SetVaultAgent(false); Overlays.Close(layer!); Notify("Acceso del agente quitado (se retiró de la base lo que puso Wichi)."); Build(); }, "danger")
-               : Ui.Btn("Dar acceso al agente", () => { _c.SetVaultAgent(true); Overlays.Close(layer!); Notify(propio ? "Acceso dado. Apaga y enciende Wichinion para que use la base." : "Base preparada para el agente (AGENTS.md y comandos). Falta montarla en el contenedor."); Build(); }, "primary")));
+               : Ui.Btn("Dar acceso al agente", () => { _c.SetVaultAgent(true); Overlays.Close(layer!); Notify("Base preparada para el agente (AGENTS.md y comandos). Falta montarla en el contenedor."); Build(); }, "primary")));
         layer = Overlays.Show(col, 600);
     }
 }

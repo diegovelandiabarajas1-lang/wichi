@@ -29,6 +29,7 @@ import { terminales } from './terminal.js';
 import { despliegues } from './despliegue.js';
 import { modoNocturno } from './modonoc.js';
 import { initProveedoresManager, setProveedoresManager } from './proveedores.js';
+import { Emparejador } from './emparejar.js';
 
 class HttpError extends Error {
   constructor(status, body) {
@@ -112,6 +113,7 @@ export function createMotor(cfg) {
   // ─────────── Rutas ───────────
   /** @type {Array<[string,RegExp,(c:any)=>any]>} */
   const routes = [];
+  const emparejador = new Emparejador();
   const route = (method, pattern, fn) => {
     const keys = [];
     const re = new RegExp('^' + pattern.replace(/\{(\w+)\}/g, (_, k) => (keys.push(k), '([^/]+)')).replace(/\*$/, '(.*)') + '/?$');
@@ -128,6 +130,13 @@ export function createMotor(cfg) {
     paths: { tmp: path.join(os.tmpdir(), 'wichi-motor') },
     capabilities: { persistentPty: false },
   }));
+
+  // ── Vincular el celular por QR: el PC (autenticado) crea el código y consulta si ya se usó ──
+  route('POST', '/api/wichi/emparejar', () => {
+    if (!cfg.password) throw new HttpError(409, { _tag: 'PairingUnavailableError', message: 'Este servidor no tiene una contraseña que entregar al vincular.' });
+    return { data: emparejador.crear() };
+  });
+  route('GET', '/api/wichi/emparejar', () => ({ data: emparejador.estado() }));
 
   // ── Sesiones ──
   route('GET', '/api/session', ({ q }) => {
@@ -642,6 +651,18 @@ export function createMotor(cfg) {
       // Lista blanca de usuarios de Tailscale (MOTOR_TS_LOGINS): solo se exige a lo que llega por el proxy de confianza; nunca a las conexiones directas.
       const motivoUsuario = rechazoPorUsuario(req, loginsPermitidos, confiarProxy);
       if (motivoUsuario) { audit.log('auth.denied.usuario', { ip, motivo: motivoUsuario, path: url.pathname }); return sendJson(res, 403, { _tag: 'ForbiddenError', message: motivoUsuario }); }
+      // El celular canjea el código SIN contraseña (es como la consigue). Un código malo cuenta como intento fallido.
+      if (req.method === 'POST' && url.pathname === '/api/wichi/emparejar/canjear') {
+        let dato = {};
+        try { dato = JSON.parse((await readBody(req, 4096)).toString('utf8') || '{}'); } catch { /* cuerpo inválido: código inválido */ }
+        const r = emparejador.canjear(dato?.codigo, dato?.dispositivo);
+        if (r === 'ok') { audit.log('emparejar.canjeado', { ip }); return sendJson(res, 200, { data: { usuario: cfg.user, clave: cfg.password } }); }
+        if (r === 'invalido') {
+          const n = (f?.n ?? 0) + 1;
+          failures.set(ip, { n, until: n >= (Number(cfg.env?.MOTOR_MAX_AUTH_FAILS) || 10) ? Date.now() + (Number(cfg.env?.MOTOR_LOCKOUT_MS) || 60000) : 0 });
+        }
+        return sendJson(res, r === 'invalido' ? 404 : 410, { _tag: 'PairingError', motivo: r, message: r === 'vencido' ? 'El código caducó.' : r === 'usado' ? 'El código ya se usó.' : 'El código no es válido.' });
+      }
       if (!authorized(req)) {
         const n = (f && f.until <= Date.now() && f.until !== 0 ? 0 : f?.n ?? 0) + 1;
         if (n === 1 || n === 10) audit.log(n >= 10 ? 'auth.lockout' : 'auth.failed', { ip, path: url.pathname });

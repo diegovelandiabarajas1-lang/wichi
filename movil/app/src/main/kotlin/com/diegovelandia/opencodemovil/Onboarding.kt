@@ -284,14 +284,7 @@ fun ConectarPcScreen(vm: AppViewModel) {
     fun escanearQr() {
         val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
         GmsBarcodeScanning.getClient(ctx, opts).startScan()
-            .addOnSuccessListener { b ->
-                val s = Servers.parseLink(b.rawValue ?: "")
-                if (s == null) aviso = "Ese QR no es de Wichi."
-                else {
-                    vm.finishSetup(s.url, s.password, s.name, s.user, s.kind)
-                    vm.screen = Screen.Home
-                }
-            }
+            .addOnSuccessListener { b -> if (!vm.handleLink(b.rawValue ?: "")) aviso = "Ese QR no es de Wichi." }
             .addOnFailureListener { e -> aviso = "No se pudo abrir el escáner: " + (e.message ?: "error") }
     }
 
@@ -299,57 +292,33 @@ fun ConectarPcScreen(vm: AppViewModel) {
         Spacer(Modifier.height(12.dp))
         Image(painterResource(R.drawable.wichi_w), contentDescription = null, modifier = Modifier.size(56.dp))
         vm.usuario?.let { Text("Hola, ${it.nombre}", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        Text("Conectar mi Wichi", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Conectar a mi PC",
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Text(
-            "Usa Wichi de tu PC desde este celular por una red privada (Tailscale).",
+            "En tu PC abre Wichi → «Mi Wichi», pulsa «Prender Wichi» y luego «Mostrar el código QR». Escanéalo aquí.",
             style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(12.dp))
+        if (vm.vinculadoConPc) {
+            Text("✓ Vinculado con ${vm.serverName}", style = MaterialTheme.typography.titleMedium, color = Color(0xFF2FBF4A))
+            TextButton(onClick = { vm.usarEsteCelular() }) { Text("Dejar de usar el PC y volver a este celular") }
+        }
+        Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = { vm.avisoVinculo = null; escanearQr() }, enabled = !vm.vinculando) {
+                Text(if (vm.vinculando) "Conectando…" else "Escanear QR del PC")
+            }
+        }
+        (vm.avisoVinculo ?: aviso)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = if (vm.vinculando) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error) }
+        Divider(color = MaterialTheme.colorScheme.outlineVariant)
+        Text(
+            "¿Fuera de casa? Instala Tailscale en el PC y en este celular, con la misma cuenta.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = { abrirTailscalePlayStore() }) { Text(if (tailscaleInstalado) "Tailscale instalado ✓" else "Abrir / Instalar Tailscale") }
 
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                "Paso 1: Instala Tailscale",
-                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                "Instala Tailscale en tu PC y en este celular, y entra con la misma cuenta en ambos.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = { abrirTailscalePlayStore() },
-                    enabled = !tailscaleInstalado,
-                ) {
-                    Text(if (tailscaleInstalado) "Tailscale instalado ✓" else "Abrir / Instalar Tailscale")
-                }
-            }
-
-            Spacer(Modifier.height(8.dp))
-            Divider(color = MaterialTheme.colorScheme.outlineVariant)
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                "Paso 2: Conecta tu PC",
-                style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                "En tu PC, abre Wichi → Ajustes → Acceso desde fuera de casa → «QR para el celular». Escanea este código:",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
-                Button(
-                    onClick = { escanearQr() },
-                ) {
-                    Text("Escanear QR del PC")
-                }
-            }
             OutlinedTextField(
                 value = direccion,
                 onValueChange = { direccion = it.trim(); aviso = null },
-                label = { Text("O pega la dirección de Tailscale") },
+                label = { Text("Sin cámara: pega la dirección de tu PC") },
                 placeholder = { Text("https://abc123.tailnet.ts.net o http://100.x.y.z:4097") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
@@ -376,10 +345,9 @@ fun ConectarPcScreen(vm: AppViewModel) {
                         }
                     },
                 ) {
-                    Text("Conectar a mi PC")
+                    Text("Conectar")
                 }
             }
-            aviso?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         }
 
         Spacer(Modifier.height(16.dp))

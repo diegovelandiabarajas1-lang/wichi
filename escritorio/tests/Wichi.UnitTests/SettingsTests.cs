@@ -20,7 +20,7 @@ public static class SettingsTests
     {
         var s = new Settings();
         if (s.Dir != "/workspace") throw new Exception($"Dir por defecto debería ser /workspace, es '{s.Dir}'");
-        if (s.StartMode != "docker") throw new Exception($"StartMode por defecto debería ser docker, es '{s.StartMode}'");
+        if (s.RedLocal) throw new Exception("La conexión por el Wi-Fi de casa debe venir apagada");
         if (s.ColibriEquipoCupos != 1) throw new Exception($"ColibriEquipoCupos por defecto debería ser 1, es '{s.ColibriEquipoCupos}'");
     }
 
@@ -32,19 +32,19 @@ public static class SettingsTests
         try
         {
             // Simula lo que hace Settings.Save() y Settings.Load() pero en carpeta temporal
-            var s = new Settings { Workspace = "D:\\Wichi\\workspace", StartMode = "propio" };
+            var s = new Settings { Workspace = "D:\\Wichi\\workspace", RedLocal = true };
             var json = new System.Text.Json.Nodes.JsonObject
             {
                 ["workspace"] = s.Workspace,
-                ["startMode"] = s.StartMode
+                ["redLocal"] = s.RedLocal
             };
             File.WriteAllText(ajustePath, json.ToJsonString());
 
             var cargado = JsonNodeFromFile(ajustePath);
             if (cargado["workspace"]?.ToString() != "D:\\Wichi\\workspace")
                 throw new Exception("Workspace no se guardó correctamente");
-            if (cargado["startMode"]?.ToString() != "propio")
-                throw new Exception("StartMode no se guardó correctamente");
+            if (cargado["redLocal"]?.GetValue<bool>() != true)
+                throw new Exception("RedLocal no se guardó correctamente");
         }
         finally
         {

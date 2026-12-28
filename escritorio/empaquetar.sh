@@ -64,6 +64,20 @@ if [ -d "$HERR/nim-gateway" ]; then
     rm -rf "$SALIDA/stack/tools/nim-gateway/logs" "$SALIDA/stack/tools/nim-gateway/test" 2>/dev/null || true
 fi
 
+# Wichinion (carpeta motor/): lo necesario para construir su imagen de Docker. Si falta algo, no se empaqueta.
+MOTOR="$RAIZ/../motor"
+for f in src/server.js Dockerfile .dockerignore package.json; do
+    [ -f "$MOTOR/$f" ] || { echo "ERROR: falta $f en $MOTOR"; exit 1; }
+done
+echo "  Copiando Wichinion..."
+mkdir -p "$SALIDA/motor"
+cp -r "$MOTOR/src" "$SALIDA/motor/"
+find "$SALIDA/motor" -name '*.tmp' -delete
+cp "$MOTOR/Dockerfile" "$MOTOR/.dockerignore" "$MOTOR/package.json" "$SALIDA/motor/"
+for f in README.md SEGURIDAD.md; do
+    if [ -f "$MOTOR/$f" ]; then cp "$MOTOR/$f" "$SALIDA/motor/"; fi
+done
+
 # Crear script de lanzamiento Wichi.sh
 cat > "$SALIDA/Wichi.sh" << 'ENDOFSCRIPT'
 #!/bin/bash

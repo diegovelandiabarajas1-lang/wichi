@@ -157,9 +157,9 @@ public sealed partial class LocalStack
     }
 
     /// <summary>Rehace el contenedor conservando contraseña, carpetas y datos. Si algo falla, deja todo como estaba.</summary>
-    private async Task<string?> RepararAsync(DatosContenedor viejo)
+    private async Task<string?> RepararAsync(DatosContenedor viejo, string? imagenFija = null)
     {
-        var (imagen, error) = await PrepararImagenAsync();
+        var (imagen, error) = imagenFija != null ? (imagenFija, null) : await PrepararImagenAsync();
         if (imagen == null) return error;
 
         var nombre = ContainerName;
@@ -181,13 +181,15 @@ public sealed partial class LocalStack
         return await EncenderAsync();
     }
 
+    public const string SinMotor = "No encuentro la carpeta de Wichinion (la que tiene src\\server.js, package.json y el Dockerfile). Indica su ruta con la variable WICHI_MOTOR_DIR.";
+
     /// <summary>Usa la imagen que ya exista (cualquier etiqueta) o la construye.</summary>
     private async Task<(string? imagen, string? error)> PrepararImagenAsync()
     {
         if (DockerExe == null) await ResolveToolsAsync();
         if (await ImagenMotorAsync() is { } ya) return (ya, null);
         var dir = FindMotorDir();
-        if (dir == null) return (null, "No encuentro la carpeta de Wichinion (la que tiene src\\server.js y el Dockerfile). Indica su ruta con la variable WICHI_MOTOR_DIR.");
+        if (dir == null) return (null, SinMotor);
         var b = await RunAsync(Docker, new[] { "build", "-t", "wichi-motor", dir }, 900_000); // la primera vez descarga la imagen base de Node
         return b.code == 0 ? ("wichi-motor:latest", null) : (null, "No pude preparar Wichinion. " + ErrorSencillo(b.output));
     }
@@ -215,7 +217,7 @@ public sealed partial class LocalStack
         var args = new List<string>
         {
             // Solo este equipo: sin "127.0.0.1:" delante, Docker publica en 0.0.0.0 (toda la LAN y la red de Tailscale), igual que si no hubiera contraseña.
-            "create", "--name", ContainerName, "-p", $"127.0.0.1:{ServerPort}:4097",
+            "create", "--name", ContainerName, "-p", _s.RedLocal ? $"{ServerPort}:4097" : $"127.0.0.1:{ServerPort}:4097",
             "-e", "MOTOR_PASSWORD=" + pw, "-e", "MOTOR_NIM_BASE=" + modelo, "--add-host", "host.docker.internal:host-gateway", "--restart", "unless-stopped",
         };
         foreach (var m in montajes) { args.Add("-v"); args.Add(m); }

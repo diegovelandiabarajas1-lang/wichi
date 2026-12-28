@@ -17,10 +17,6 @@ public interface IConnectionService
     /// <param name="server">Servidor a conectar.</param>
     Task<bool> ConnectAsync(Server server);
 
-    /// <summary>Conecta al servidor Wichinion propio (modo "Sin Docker").</summary>
-    /// <returns>true si se conectó correctamente.</returns>
-    Task<bool> ConnectLocalOwnAsync();
-
     /// <summary>Desconecta el servidor actual.</summary>
     Task DisconnectAsync();
 }

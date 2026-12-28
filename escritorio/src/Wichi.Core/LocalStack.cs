@@ -734,13 +734,24 @@ public sealed partial class LocalStack
         return r.code == 0 ? null : "No pude apagar el contenedor: " + r.output.Trim();
     }
 
-    /// <summary>La carpeta de Wichinion (la que tiene src\\server.js y el Dockerfile): variable WICHI_MOTOR_DIR o lugares habituales.</summary>
-    public static string? FindMotorDir()
+    /// <summary>La carpeta de Wichinion con la que se puede construir la imagen: variable WICHI_MOTOR_DIR, la que viene con la app o lugares habituales.</summary>
+    public static string? FindMotorDir() => BuscarMotor(CandidatosMotor(
+        AppContext.BaseDirectory, Environment.GetEnvironmentVariable("WICHI_MOTOR_DIR"), Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)));
+
+    /// <summary>Dónde buscar, por orden. En los paquetes la app está en «app\» y el motor en «motor\», al lado.</summary>
+    public static IEnumerable<string?> CandidatosMotor(string carpetaApp, string? variable, string home)
     {
-        var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        var cands = new[] { Environment.GetEnvironmentVariable("WICHI_MOTOR_DIR"), @"D:\Wichi\motor", @"C:\Wichi\motor", Path.Combine(home, "Wichi", "motor") };
-        return cands.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c) && File.Exists(Path.Combine(c, "src", "server.js")) && File.Exists(Path.Combine(c, "Dockerfile")));
+        yield return variable;
+        yield return Path.Combine(carpetaApp, "motor");
+        if (Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(carpetaApp)) is { Length: > 0 } padre) yield return Path.Combine(padre, "motor");
+        yield return @"D:\Wichi\motor";
+        yield return @"C:\Wichi\motor";
+        yield return Path.Combine(home, "Wichi", "motor");
     }
+
+    /// <summary>La primera carpeta que tiene todo lo que el Dockerfile necesita.</summary>
+    public static string? BuscarMotor(IEnumerable<string?> candidatos) => candidatos.FirstOrDefault(c => !string.IsNullOrWhiteSpace(c)
+        && File.Exists(Path.Combine(c, "src", "server.js")) && File.Exists(Path.Combine(c, "Dockerfile")) && File.Exists(Path.Combine(c, "package.json")));
 
     public async Task<string?> StartNodeAsync(string? dir, string script, int port, string name)
     {

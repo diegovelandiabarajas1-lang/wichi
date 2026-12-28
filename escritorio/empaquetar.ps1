@@ -51,13 +51,16 @@ start "" "%~dp0dotnet\dotnet.exe" "%~dp0app\Wichi.dll" %*
 }
 Set-Content -Path "$salida\Wichi.cmd" -Value $cmd -Encoding ASCII
 
+# Wichinion (carpeta motor\): lo necesario para construir su imagen de Docker. Si falta algo, no se empaqueta.
+$motorOrigen = Join-Path (Split-Path $raiz) 'motor'
+foreach ($f in 'src\server.js','Dockerfile','.dockerignore','package.json') { if (-not (Test-Path (Join-Path $motorOrigen $f))) { throw "Falta $f en $motorOrigen" } }
+New-Item -ItemType Directory -Force "$salida\motor" | Out-Null
+Copy-Item (Join-Path $motorOrigen 'src') "$salida\motor\src" -Recurse -Exclude '*.tmp'
+foreach ($f in 'Dockerfile','.dockerignore','package.json') { Copy-Item (Join-Path $motorOrigen $f) "$salida\motor\" }
+foreach ($f in 'README.md','SEGURIDAD.md') { if (Test-Path (Join-Path $motorOrigen $f)) { Copy-Item (Join-Path $motorOrigen $f) "$salida\motor\" } }
+
 if ($Local) {
-  # Wichinion (solo el código que corre) y Node.js portátil; el zip de Node se verifica contra su SHASUMS256 oficial
-  $motorOrigen = Join-Path (Split-Path $raiz) 'motor'
-  if (-not (Test-Path (Join-Path $motorOrigen 'src\server.js'))) { throw "No encuentro Wichinion en $motorOrigen" }
-  New-Item -ItemType Directory -Force "$salida\motor" | Out-Null
-  Copy-Item (Join-Path $motorOrigen 'src') "$salida\motor\src" -Recurse
-  foreach ($f in 'package.json','README.md','SEGURIDAD.md') { if (Test-Path (Join-Path $motorOrigen $f)) { Copy-Item (Join-Path $motorOrigen $f) "$salida\motor\" } }
+  # Node.js portátil; el zip de Node se verifica contra su SHASUMS256 oficial
   # «stack»: puente de Chrome (con su extensión), pasarela NIM y la extensión de VS Code. Wichi las enciende/instala desde su pantalla «Mi PC».
   $herr = 'D:\ProyectNona\OpenCode\tools'
   foreach ($c in 'chrome-bridge','nim-gateway') { if (-not (Test-Path "$herr\$c")) { throw "Falta $herr\$c" } }
@@ -90,7 +93,8 @@ WICHI para Windows (64 bits)
 1. Descomprime TODA esta carpeta en un lugar con permiso de escritura (por ejemplo Documentos o D:\Wichi).
 2. Haz doble clic en  Wichi.cmd.
 
-No hace falta instalar .NET ni nada más: el .NET 8 viene dentro de la carpeta "dotnet".
+No hace falta instalar .NET: viene dentro de la carpeta "dotnet".
+Wichi usa Docker para funcionar; si no lo tienes, te ofrece instalarlo al pulsar «Prender Wichi».
 Si Windows pregunta algo la primera vez, es normal: el programa no tiene firma digital de pago.
 Tus contraseñas se guardan cifradas con tu usuario de Windows (DPAPI), no en texto plano.
 
@@ -105,7 +109,7 @@ WICHI para Windows (64 bits) - paquete local (trae su propio Wichinion y Node.js
 3. Haz doble clic en Wichi.cmd. Si Windows avisa, pulsa «Más información > Ejecutar de todos modos»: el programa no tiene firma digital de pago.
 4. La primera vez, Wichi te pide crear una cuenta, elige «Local» y te guía para pegar tu clave gratuita de NVIDIA (build.nvidia.com).
 
-No hace falta instalar .NET, Node.js ni Docker: vienen dentro de la carpeta (dotnet\, node\ y motor\).
+No hace falta instalar .NET ni Node.js: vienen dentro de la carpeta (dotnet\ y node\). Docker sí es necesario; Wichi ofrece instalarlo.
 Extras (carpeta stack\): la pasarela NIM se enciende sola; en «Mi PC» puedes instalar la extensión de Chrome (Wichi in Chrome, se empareja sola) y la de VS Code con un clic.
 Wichinion (el servidor de Wichi) corre en tu PC, solo escucha en este equipo y guarda sus datos en %APPDATA%\Wichi.
 Tus contraseñas se guardan cifradas con tu usuario de Windows (DPAPI), no en texto plano.

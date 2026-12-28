@@ -85,7 +85,7 @@ public sealed class MainWindow : Window
     /// <summary>Atajos de teclado de toda la app (la lista está en Atajos; se muestra en Ajustes → Atajos de teclado).</summary>
     private void OnKeys(object? s, KeyEventArgs e)
     {
-        if (_c.Screen is AppScreen.Account or AppScreen.Connect or AppScreen.Setup or AppScreen.Mode or AppScreen.LocalChoice or AppScreen.CloudChoice or AppScreen.Vps) return;
+        if (_c.Screen is AppScreen.Account or AppScreen.Connect or AppScreen.Setup or AppScreen.Mode or AppScreen.ApiKey or AppScreen.CloudChoice or AppScreen.Vps) return;
         if (e.Key == Key.Escape && _c.Busy && _c.Screen == AppScreen.Chat && _overlays.Children.Count == 0) { _ = _c.InterruptAsync(); e.Handled = true; return; }
         foreach (var d in Atajos.Lista)
         {
@@ -129,7 +129,6 @@ public sealed class MainWindow : Window
         {
             AppScreen.Account => new AccountView(_c),
             AppScreen.Mode => new ModeView(_c),
-            AppScreen.LocalChoice => new LocalChoiceView(_c),
             AppScreen.CloudChoice => new CloudChoiceView(_c),
             AppScreen.Vps => new VpsView(_c),
             AppScreen.Connect => new ConnectView(_c),
@@ -138,7 +137,8 @@ public sealed class MainWindow : Window
             AppScreen.Chat => _chat,
             AppScreen.History => new HistoryView(_c),
             AppScreen.Settings => new SettingsView(_c, _c.SettingsSection),
-            AppScreen.LocalStack => new LocalStackView(_c),
+            AppScreen.LocalStack => new MiWichiView(_c),
+            AppScreen.ApiKey => new ApiKeyView(_c),
             AppScreen.Usage => new UsageView(_c),
             AppScreen.Vault => new VaultView(_c),
             AppScreen.Proyectos => new ProyectosView(_c),

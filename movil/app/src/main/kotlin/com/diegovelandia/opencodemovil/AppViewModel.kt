@@ -254,7 +254,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
         servers.firstOrNull { it.url == serverUrl }?.let { serverName = it.name; serverKind = it.kind; serverUser = it.user }
         serverName = servers.firstOrNull { it.url == serverUrl }?.name ?: "Wichi Local"
-        serverKind = "local"
+        serverKind = servers.firstOrNull { it.url == serverUrl }?.kind ?: "local"
         // La cuenta local usa la contraseña generada en este teléfono: es la única que el motor acepta.
         val claveLocal = LocalMotorService.tokenLocal(app)
         servers = servers.map { if (esMotorLocal(it.url)) it.copy(password = claveLocal) else it }
@@ -296,7 +296,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (e !is ApiError && isNetwork(e)) {
             offline = true
             if (screen == Screen.Connect) {
-                error = "No se pudo conectar al motor local en $serverUrl. Asegúrate de que Wichi esté ejecutándose en este celular."
+                error = if (serverKind == "pc") "No pude conectar con tu PC. Enciende Wichi en el PC y comprueba que estén en la misma red o con Tailscale abierto. Si cambió de dirección, vuelve a escanear el QR."
+                else "No se pudo conectar al motor local en $serverUrl. Asegúrate de que Wichi esté ejecutándose en este celular."
             }
             return
         }
@@ -334,7 +335,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 prefs.edit().putString("url", a.base).putString("password", password).apply()
                 serverUrl = a.base
                 val nombre = serverName.ifBlank { "Wichi Local" }
-                servers = servers.filterNot { it.url == a.base } + Server(nombre, a.base, password, "local", serverUser)
+                servers = servers.filterNot { it.url == a.base } + Server(nombre, a.base, password, serverKind, serverUser)
                 Servers.save(prefs, servers)
                 serverName = nombre
                 screen = Screen.Home
@@ -365,6 +366,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun startSession(directory: String) {
         lastDirectory = directory
         prefs.edit().putString("dir", directory).apply()
+        // Vinculado a un PC: las conversaciones nuevas van a ese PC. Sin vincular, al motor de este celular.
+        if (api != null && serverKind == "pc") { newSession(directory); return }
         val destino = servers.firstOrNull { it.kind == "local" }
         if (destino == null) { pendingNewDir = directory; return }
         if (api != null && serverUrl == destino.url) { newSession(directory); return }
@@ -421,6 +424,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     private suspend fun checkKeyNow() {
         val a = api ?: return
+        // Vinculado a un PC: las claves y el modelo los decide el PC; el celular es solo el cliente.
+        if (serverKind == "pc") {
+            needsKey = false
+            try { fetchModels() } catch (_: Throwable) {}
+            return
+        }
         // El servidor recién despertado puede tardar en tener listo este dato: se reintenta unos segundos.
         for (intento in 1..4) {
             try {
@@ -481,9 +490,43 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             viewModelScope.launch { Spotify.recibir(getApplication(), text) }
             return true
         }
+        if (Emparejar.esEnlace(text)) { emparejar(text); return true }
         val s = Servers.parseLink(text) ?: return false
         pickServer(s)
         return true
+    }
+
+    /** Progreso o error de «Conectar mi Wichi». */
+    var avisoVinculo by mutableStateOf<String?>(null)
+    var vinculando by mutableStateOf(false)
+    val vinculadoConPc get() = serverKind == "pc" && api != null
+
+    fun usarEsteCelular() {
+        servers.firstOrNull { it.kind == "local" }?.let { pickServer(it) }
+    }
+
+    fun emparejar(texto: String) {
+        screen = Screen.ConectarPc
+        if (vinculando) return
+        val e = Emparejar.leer(texto)
+        if (e == null) { avisoVinculo = "Ese QR no es de Wichi."; return }
+        if (e.vence > 0 && System.currentTimeMillis() / 1000 > e.vence) {
+            avisoVinculo = "Ese código ya caducó. En el PC pulsa «Generar otro código» y escanéalo."
+            return
+        }
+        vinculando = true
+        viewModelScope.launch {
+            when (val r = Emparejar.canjear(e) { avisoVinculo = it }) {
+                is Emparejar.Resultado.Vinculado -> {
+                    avisoVinculo = null
+                    welcomeDismissed = true
+                    finishSetup(r.url, r.clave, r.nombre, r.usuario, "pc")
+                    screen = Screen.Home
+                }
+                is Emparejar.Resultado.Fallo -> avisoVinculo = r.mensaje
+            }
+            vinculando = false
+        }
     }
 
     fun disconnect() {
@@ -888,7 +931,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 ModelInfo(it.str("id"), it.str("providerID"), it.str("name")) else null
         }?.filterNotNull()?.sortedBy { if (it.providerID == "nvidia") 0 else 1 } ?: emptyList()
         val nv = models.filter { it.providerID == "nvidia" }
-        preferredModel = nv.firstOrNull { it.id.contains("lightning") } ?: nv.firstOrNull { it.id.contains("nemotron") } ?: nv.firstOrNull()
+        preferredModel = if (serverKind == "pc") null else nv.firstOrNull { it.id.contains("lightning") } ?: nv.firstOrNull { it.id.contains("nemotron") } ?: nv.firstOrNull() ?: models.firstOrNull()
     }
 
     // ───────── Agentes (de la cuenta, en el servidor) ─────────
@@ -1341,15 +1384,16 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     var keyMsg by mutableStateOf<String?>(null)
 
     /** Guarda una clave de NVIDIA en este teléfono (para que el motor local la use con NVIDIA NIM). */
-    fun saveNvidiaKey(key: String, silencioso: Boolean = false) {
+    fun saveNvidiaKey(key: String, silencioso: Boolean = false, proveedor: String = "nvidia") {
         val a = api ?: return
         val k = key.trim()
         if (k.isEmpty()) return
         viewModelScope.launch {
             try {
-                a.post("/api/integration/nvidia/connect/key", JSONObject().put("key", k).put("label", "OpenCode Móvil"))
-                Secretos.guardarClave(ctx(), serverUrl, k)
-                keyMsg = "Clave de NVIDIA guardada en este celular."
+                a.post("/api/integration/nvidia/connect/key", JSONObject().put("key", k).put("label", "OpenCode Móvil").put("provider", proveedor))
+                // Solo la de NVIDIA se recuerda por servidor (se usa para restaurarla y para los scripts del agente).
+                if (proveedor == "nvidia") Secretos.guardarClave(ctx(), serverUrl, k)
+                keyMsg = "Clave de " + ProveedorClave.por(proveedor).nombre + " guardada."
                 models = emptyList()
                 needsKey = false
                 if (silencioso) restauroClave = true else keySavedNote = true

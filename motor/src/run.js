@@ -591,12 +591,19 @@ export class Runner {
           }
         }
       }
+      // Sin clave de NVIDIA pero con otro proveedor configurado, responde ese (p. ej. conversaciones abiertas desde el celular).
+      if (!this.colibri && this.proveedores && !this.creds.key('nvidia') && (!proveedorResuelto || proveedorResuelto.proveedor.id === 'nvidia')) {
+        const otro = this.proveedores.activos().find((p) => p.id !== 'nvidia' && this.proveedores.key(p.id) && p.modelos.length);
+        if (otro) proveedorResuelto = this.proveedores.resolverModelo(otro.id, null);
+      }
       let key = this.creds.key('nvidia');
       let baseURL = this.cfg.nimBase;
       let modelId = model.id;
       if (proveedorResuelto) {
-        baseURL = proveedorResuelto.proveedor.baseURL;
-        key = this.proveedores.key(proveedorResuelto.proveedor.id) || key;
+        // NVIDIA sigue la dirección configurada en el servidor (pasarela local o NVIDIA directo); los demás, la suya.
+        baseURL = proveedorResuelto.proveedor.id === 'nvidia' ? this.cfg.nimBase : proveedorResuelto.proveedor.baseURL;
+        // La clave de NVIDIA nunca se envía a otro proveedor.
+        key = proveedorResuelto.proveedor.id === 'nvidia' ? this.proveedores.key('nvidia') || key : this.proveedores.key(proveedorResuelto.proveedor.id);
         modelId = proveedorResuelto.modelo.id;
       }
       if (this.colibri) {

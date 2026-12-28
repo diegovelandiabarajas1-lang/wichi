@@ -94,6 +94,7 @@ public sealed class Api : IDisposable
     public Task<JsonNode?> GetAsync(string path, CancellationToken ct = default) => CallAsync("GET", path, null, ct);
     public Task<JsonNode?> PostAsync(string path, JsonNode? body = null, CancellationToken ct = default) => CallAsync("POST", path, body, ct);
     public Task<JsonNode?> DeleteAsync(string path, CancellationToken ct = default) => CallAsync("DELETE", path, null, ct);
+    public Task<JsonNode?> PutAsync(string path, JsonNode body, CancellationToken ct = default) => CallAsync("PUT", path, body, ct);
     public Task<JsonNode?> PatchAsync(string path, JsonNode body, CancellationToken ct = default) => CallAsync("PATCH", path, body, ct);
 
     /// <summary>true si el servidor contesta algo (incluso 401). Espera hasta ~70 s a que despierte.</summary>

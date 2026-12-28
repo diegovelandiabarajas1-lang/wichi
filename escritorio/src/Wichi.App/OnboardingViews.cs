@@ -1,4 +1,4 @@
-using Avalonia;
+﻿using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Input;
@@ -78,7 +78,7 @@ public sealed class ModeView : UserControl
             return b;
         }
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("*,16,*") };
-        var local = Big("ordenador.png", "Local", "En este PC: Wichi prende Wichinion aquí (y, si quieres, un modelo propio con Colibri). Nada sale de tu equipo.", "local");
+        var local = Big("ordenador.png", "Local", "En este PC: un botón prende Wichi aquí y puedes conectar tu celular.", "local");
         var cloud = Big("nube.png", "Cloud", "En la nube: tu propio servidor gratis en Render, disponible aunque tu PC esté apagado.", "cloud");
         Grid.SetColumn(cloud, 2); grid.Children.Add(local); grid.Children.Add(cloud);
 
@@ -120,26 +120,6 @@ internal static class ChoiceUi
     public static Control Back(AppController c, AppScreen to) => Ui.Btn("← Volver", () => c.Screen = to, "text");
 }
 
-/// <summary>Local → «¿Modo Docker o Sin Docker?» con una breve descripción de cada uno.</summary>
-public sealed class LocalChoiceView : UserControl
-{
-    public LocalChoiceView(AppController c)
-    {
-        var q = new TextBlock { FontSize = 30, FontWeight = FontWeight.Light, TextWrapping = TextWrapping.Wrap, Foreground = Ui.Text };
-        q.Inlines!.Add(new Run("¿"));
-        q.Inlines.Add(new Run("Modo Docker o Sin Docker") { Foreground = Ui.Primary, FontWeight = FontWeight.SemiBold });
-        q.Inlines.Add(new Run("?"));
-        var docker = ChoiceUi.Big("docker.png", "Docker",
-            "Es seguro: ejecutará tu agente en un contenedor de Linux, priorizando la seguridad. A cambio usará más RAM y tendrá menos acceso a tu dispositivo, porque lo encierra en una carpeta. Es complejo de instalar.",
-            () => c.ChooseLocalKind("docker"));
-        var propio = ChoiceUi.Big("ordenador.png", "Sin Docker",
-            "Es directo y liviano: Wichinion corre como un programa más de tu PC con Node.js, usa poca RAM y es fácil de instalar. A cambio tiene menos aislamiento: lo que el agente ejecute corre en tu propio equipo (limitado a su carpeta de trabajo).",
-            () => c.ChooseLocalKind("propio"));
-        Content = Ui.Centered(Ui.VStack(18, ChoiceUi.Logo(), q, ChoiceUi.Pair(docker, propio),
-            Ui.Txt("Puedes cambiar de modo cuando quieras en «Mi PC».", 12.5, Ui.Muted), ChoiceUi.Back(c, AppScreen.Mode)), 860);
-    }
-}
-
 /// <summary>Cloud → hace falta un equipo que sí hospede a Wichinion: Render (con su logo) o un VPS propio.</summary>
 public sealed class CloudChoiceView : UserControl
 {
@@ -175,7 +155,7 @@ public sealed class VpsView : UserControl
             Ui.VStack(8, ip, user, err));
         var s2 = WelcomeKeyView.Step(2, "Entra al VPS e instala Node.js", "Abre PowerShell en tu PC, pega «Conectar» (te pedirá la contraseña del VPS) y, ya dentro, pega «Instalar Node.js».",
             Ui.HStack(8, CopyBtn("Copiar «Conectar»", () => Tokens() ? VpsGuide.SshCommand(user.Text, ip.Text) : null), CopyBtn("Copiar «Instalar Node.js»", () => VpsGuide.NodeInstall())));
-        var motor = c.Own.MotorDir;
+        var motor = LocalStack.FindMotorDir();
         var s3 = WelcomeKeyView.Step(3, "Copia Wichinion al VPS", motor != null ? $"Sal del VPS (escribe exit) y, desde PowerShell en tu PC, pega este comando: copia solo el código de Wichinion de {motor} (nunca tus datos ni claves)." : "Sal del VPS (escribe exit) y, desde PowerShell en tu PC, copia la carpeta «src» y «package.json» de Wichinion al VPS con este comando (ajusta la ruta si tu carpeta de Wichinion no es D:\\Wichi\\motor).",
             CopyBtn("Copiar comando de copia", () => Tokens() ? VpsGuide.ScpCommand(motor, user.Text, ip.Text) : null));
         var s4 = WelcomeKeyView.Step(4, "Instala Wichinion como servicio", acc != null

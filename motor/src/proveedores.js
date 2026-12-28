@@ -62,8 +62,8 @@ const DEFAULT_PROVEEDORES = [
     key: '',
     descripcion: 'Modelos Claude de Anthropic. Buen razonamiento y escritura creativa.',
     modelos: [
-      { id: 'claude-3-5-sonnet-20241022', nombre: 'Claude 3.5 Sonnet', descripcion: 'Modelo equilibrado de Anthropic' },
-      { id: 'claude-3-haiku-20240307', nombre: 'Claude 3 Haiku', descripcion: 'Modelo rápido y económico de Anthropic' },
+      { id: 'claude-sonnet-5-6', nombre: 'Claude Sonnet 5.6', descripcion: 'Modelo equilibrado de Anthropic' },
+      { id: 'claude-haiku-5-5', nombre: 'Claude Haiku 5.5', descripcion: 'Modelo rápido y económico de Anthropic' },
     ],
     activado: false,
     confianza: 'alta',

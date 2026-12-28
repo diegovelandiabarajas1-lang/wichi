@@ -37,6 +37,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="opencodemovil" android:host="conectar" />
+                <data android:scheme="opencodemovil" android:host="emparejar" />
                 <data android:scheme="opencodemovil" android:host="spotify" />
             </intent-filter>
             <intent-filter>

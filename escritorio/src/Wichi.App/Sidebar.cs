@@ -74,7 +74,7 @@ public sealed class Sidebar : Border
 
         _newBtn = Row("✎  Nueva conversación", () => c.NewChat());
         _histBtn = Row("Historial completo", () => c.OpenHistory(), icon: "historial.png");
-        _pcBtn = Row(LocalStack.PackageDir != null ? "Mi Mac (MLX y Wichinion)" : "Mi PC (servidor local)", () => c.OpenLocalStack(), icon: "ordenador.png");
+        _pcBtn = Row("Mi Wichi", () => c.OpenLocalStack(), icon: "ordenador.png");
         _useBtn = Row("Consumo de tokens", () => c.OpenUsage(), icon: "consumo.png");
         _vaultBtn = Row("Base de conocimiento", () => c.OpenVault(), icon: "conocimientos.png");
         _proyBtn = Row("Proyectos (retomar)", () => c.OpenProyectos());

@@ -139,7 +139,7 @@ fun PanelLateral(vm: AppViewModel, cerrar: () -> Unit) {
             Fila("Nueva conversación", seleccionado = vm.screen is Screen.Home) { vm.newChat(); cerrar() }
             Fila("Historial completo", icono = R.drawable.icono_historial) { vm.openHistory(); cerrar() }
             Fila("Consumo de tokens", seleccionado = vm.screen is Screen.Usage, icono = R.drawable.icono_consumo) { vm.openUsage(); cerrar() }
-            Fila("Conectar a mi PC", icono = R.drawable.logo_wichi) { vm.screen = Screen.ConectarPc; cerrar() }
+            Fila("Conectar mi Wichi", icono = R.drawable.logo_wichi) { vm.screen = Screen.ConectarPc; cerrar() }
         }
         Spacer(Modifier.height(10.dp))
         // Servidores (como los «cuadernos»)

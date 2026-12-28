@@ -33,19 +33,6 @@ public sealed class ConnectionService : IConnectionService
         }
     }
 
-    public Task<bool> ConnectLocalOwnAsync()
-    {
-        try
-        {
-            _controller.ConnectOwnAsync();
-            return Task.FromResult(true);
-        }
-        catch
-        {
-            return Task.FromResult(false);
-        }
-    }
-
     public Task DisconnectAsync()
     {
         _controller.ServerUrl = "";

@@ -125,8 +125,8 @@ fun App(vm: AppViewModel) {
             title = { Text("Servidor desconectado") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text("El motor local no está disponible en este celular.")
-                    Text("Revisa que Wichi esté ejecutándose y pulsa Reintentar.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (vm.serverKind == "pc") "No puedo llegar a tu PC." else "El motor local no está disponible en este celular.")
+                    Text(if (vm.serverKind == "pc") "Enciende Wichi en el PC, comprueba la red o Tailscale y pulsa Reintentar." else "Revisa que Wichi esté ejecutándose y pulsa Reintentar.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
             confirmButton = {

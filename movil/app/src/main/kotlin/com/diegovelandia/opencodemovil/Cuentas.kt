@@ -51,6 +51,7 @@ fun AddAccountDialog(vm: AppViewModel, onClose: () -> Unit) {
         val opts = GmsBarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_QR_CODE).build()
         GmsBarcodeScanning.getClient(ctx, opts).startScan()
             .addOnSuccessListener { b ->
+                if (Emparejar.esEnlace(b.rawValue ?: "")) { onClose(); vm.emparejar(b.rawValue ?: ""); return@addOnSuccessListener }
                 val s = Servers.parseLink(b.rawValue ?: "")
                 if (s == null) aviso = "Ese QR no es de Wichi."
                 else {
@@ -145,7 +146,7 @@ fun CuentaChip(vm: AppViewModel, elegida: Server?, onPick: (Server) -> Unit, onA
         DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
             vm.servers.forEach { s ->
                 DropdownMenuItem(
-                    text = { Column { Text(iconoTipo(s.kind) + " " + s.name); Text("Local", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
+                    text = { Column { Text(iconoTipo(s.kind) + " " + s.name); Text(if (s.kind == "pc") "En tu PC" else "Local", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) } },
                     onClick = { abierto = false; onPick(s) },
                 )
             }

@@ -7,7 +7,7 @@ using Wichi.Core.Services;
 
 namespace Wichi.Core;
 
-public enum AppScreen { Connect, Setup, Home, Chat, History, Settings, LocalStack, Usage, Vault, Proyectos, Account, Mode, LocalChoice, CloudChoice, Vps, Perfil, ProveedoresModelos }
+public enum AppScreen { Connect, Setup, Home, Chat, History, Settings, LocalStack, Usage, Vault, Proyectos, Account, Mode, CloudChoice, Vps, Perfil, ProveedoresModelos, ApiKey }
 
 /// <summary>Avisos de escritorio (cuando el agente termina o pide permiso). Lo implementa la app.</summary>
 public interface INotifier
@@ -30,7 +30,8 @@ public sealed class Settings
     public string DockerPath { get; set; } = "";
     public string NodePath { get; set; } = "";
     /// <summary>Cómo arranca el servidor de este PC: «docker» (contenedor, por defecto) o «propio» (Wichinion directo con Node, sin Docker).</summary>
-    public string StartMode { get; set; } = "docker";
+    /// <summary>Permitir que el celular se conecte por la red Wi-Fi de casa (sin cifrar). Apagado: solo este equipo y Tailscale.</summary>
+    public bool RedLocal { get; set; }
     /// <summary>Base de conocimiento (bóvedas tipo Obsidian): las que conoce la app y la activa. Solo rutas locales; nada se sube a ningún sitio.</summary>
     public List<string> Vaults { get; set; } = new();
     public string ActiveVault { get; set; } = "";
@@ -56,7 +57,7 @@ public sealed class Settings
             if (File.Exists(FilePath))
             {
                 var n = JsonNode.Parse(File.ReadAllText(FilePath));
-                return new Settings { LastUrl = n.Str("lastUrl"), Dir = n.Str("dir", "/workspace"), Notifications = n.Bool("notifications", true), StackRoot = n.Str("stackRoot"), Workspace = n.Str("workspace"), DockerPath = n.Str("dockerPath"), NodePath = n.Str("nodePath"), StartMode = n.Str("startMode", "docker") == "propio" ? "propio" : "docker", Vaults = n.Arr("vaults").OfType<JsonValue>().Select(x => x.ToString()).Where(x => x.Length > 0).ToList(), ActiveVault = n.Str("activeVault"), VaultAgent = n.Bool("vaultAgent"), UiScale = n?["uiScale"] is JsonValue sv && sv.TryGetValue<double>(out var sd) && sd is >= 0.8 and <= 1.6 ? sd : 1.0, UltimaVersionVista = n.Str("ultimaVersionVista"), ColibriDir = n.Str("colibriDir"), ColibriEquipoCupos = n?["colibriEquipoCupos"] is JsonValue cv && cv.TryGetValue<int>(out var ci) && ci is >= 1 and <= 5 ? ci : 1, Theme = n.Str("theme", "system") };
+                return new Settings { LastUrl = n.Str("lastUrl"), Dir = n.Str("dir", "/workspace"), Notifications = n.Bool("notifications", true), StackRoot = n.Str("stackRoot"), Workspace = n.Str("workspace"), DockerPath = n.Str("dockerPath"), NodePath = n.Str("nodePath"), RedLocal = n.Bool("redLocal", false), Vaults = n.Arr("vaults").OfType<JsonValue>().Select(x => x.ToString()).Where(x => x.Length > 0).ToList(), ActiveVault = n.Str("activeVault"), VaultAgent = n.Bool("vaultAgent"), UiScale = n?["uiScale"] is JsonValue sv && sv.TryGetValue<double>(out var sd) && sd is >= 0.8 and <= 1.6 ? sd : 1.0, UltimaVersionVista = n.Str("ultimaVersionVista"), ColibriDir = n.Str("colibriDir"), ColibriEquipoCupos = n?["colibriEquipoCupos"] is JsonValue cv && cv.TryGetValue<int>(out var ci) && ci is >= 1 and <= 5 ? ci : 1, Theme = n.Str("theme", "system") };
             }
         }
         catch { }
@@ -66,7 +67,7 @@ public sealed class Settings
     public void Save()
     {
         Directory.CreateDirectory(AppPaths.Root);
-        File.WriteAllText(FilePath, new JsonObject { ["lastUrl"] = LastUrl, ["dir"] = Dir, ["notifications"] = Notifications, ["stackRoot"] = StackRoot, ["workspace"] = Workspace, ["dockerPath"] = DockerPath, ["nodePath"] = NodePath, ["startMode"] = StartMode, ["vaults"] = new JsonArray(Vaults.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray()), ["activeVault"] = ActiveVault, ["vaultAgent"] = VaultAgent, ["uiScale"] = UiScale, ["ultimaVersionVista"] = UltimaVersionVista, ["colibriDir"] = ColibriDir, ["colibriEquipoCupos"] = ColibriEquipoCupos, ["theme"] = Theme }.ToJsonString());
+        File.WriteAllText(FilePath, new JsonObject { ["lastUrl"] = LastUrl, ["dir"] = Dir, ["notifications"] = Notifications, ["stackRoot"] = StackRoot, ["workspace"] = Workspace, ["dockerPath"] = DockerPath, ["nodePath"] = NodePath, ["redLocal"] = RedLocal, ["vaults"] = new JsonArray(Vaults.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray()), ["activeVault"] = ActiveVault, ["vaultAgent"] = VaultAgent, ["uiScale"] = UiScale, ["ultimaVersionVista"] = UltimaVersionVista, ["colibriDir"] = ColibriDir, ["colibriEquipoCupos"] = ColibriEquipoCupos, ["theme"] = Theme }.ToJsonString());
     }
 }
 
@@ -127,6 +128,9 @@ public sealed partial class AppController : ObservableObject
     /// <summary>Libro de consumo de tokens guardado en este PC.</summary>
     public UsageLedger Usage { get; } = new();
 
+    /// <summary>Encendido y apagado general de Wichi (vive aquí para que el progreso no se pierda al cambiar de pantalla).</summary>
+    public Arrancador Wichi { get; }
+
     public AppController(ISecretStore? secrets = null)
     {
         _secrets = secrets ?? SecretStore.Create();
@@ -152,28 +156,21 @@ public sealed partial class AppController : ObservableObject
         Mensajeria = new MensajeriaService(_secrets, Logger);
 
         Stack = new LocalStack(_settings, _secrets);
+        Wichi = new Arrancador(new PasosLocales(Stack));
         Own = new OwnStack(Stack) { AccountProvider = () => _account, WorkDirOverride = () => _settings.VaultAgent && _settings.ActiveVault.Length > 0 ? _settings.ActiveVault : null, ColibriDirOverride = () => _settings.ColibriDir.Length > 0 ? _settings.ColibriDir : null, ColibriEquipoCuposOverride = () => _settings.ColibriEquipoCupos };
         Servers = _store.Load();
         _lastDirectory = _settings.Dir;
         _uiScale = _settings.UiScale;
         NotificationsEnabled = _settings.Notifications;
-        // Paquete «local» de Windows (con Wichinion y Node dentro): arranca en «Sin Docker» por defecto
-        _startMode = Environment.GetEnvironmentVariable("WICHI_START_MODE") == "propio" ? "propio" : _settings.StartMode;
+
         // Primera vez sin servidores: guía para crear el propio. Con servidores: se reconecta al último usado.
         var last = Servers.FirstOrDefault(s => s.Url == _settings.LastUrl) ?? Servers.FirstOrDefault();
-        if (_startMode == "propio" && Own.MotorDir != null && (last != null || _account != null))
-        {
-            // Modo «Sin Docker»: el servidor es el Wichinion propio (puerto 4099), no uno viejo guardado (p. ej. «Mi PC» en el 4096). Y se enciende solo.
-            var o = Own.AsServer();
-            ServerName = o.Name; ServerUrl = o.Url; Password = o.Password; ServerKind = o.Kind; ServerUser = o.User;
-            _ = EnsureOwnUpAsync();
-        }
-        else if (last != null)
+        if (last != null)
         {
             ServerName = last.Name; ServerUrl = last.Url; Password = last.Password; ServerKind = last.Kind; ServerUser = last.User;
         }
-        // Instalación nueva (sin servidores): primero la cuenta, luego «¿Local o Cloud?». Quien ya tenía servidores sigue como antes.
-        else Screen = _account == null ? AppScreen.Account : AppScreen.Mode;
+        // Instalación nueva (sin servidores): cuenta, clave de API y «Mi Wichi». Quien ya tenía servidores sigue como antes.
+        else Screen = _account == null ? AppScreen.Account : PrimeraPantalla();
     }
 
     // ───────── Estado observable ─────────
@@ -219,9 +216,6 @@ public sealed partial class AppController : ObservableObject
     public ObservableCollection<Attachment> Attachments { get; } = new();
     [ObservableProperty] private bool _notificationsEnabled;
     [ObservableProperty] private bool _pcOffDialog;
-    /// <summary>«docker» (contenedor) o «propio» (Wichinion directo con Node, sin Docker). Se recuerda entre sesiones.</summary>
-    [ObservableProperty] private string _startMode = "docker";
-    partial void OnStartModeChanged(string value) { _settings.StartMode = value; _settings.Save(); }
     [ObservableProperty] private string? _olderCursor;
     [ObservableProperty] private bool _loadingOlder;
     public ObservableCollection<ChatItem> Older { get; } = new();
@@ -333,10 +327,9 @@ public sealed partial class AppController : ObservableObject
     public Task StartSessionAsync(string kind, string directory)
     {
         _lastDirectory = directory; _settings.Dir = directory; _settings.Save();
-        // Modo «Sin Docker»: «Local» es SIEMPRE el Wichinion propio (4099), no un «Mi PC» viejo guardado (p. ej. en el 4096) que ya no existe.
-        if (kind == "local" && StartMode == "propio") { _pendingNewDir = directory; return StartLocalAsync(); }
-        // «Local» en modo Docker es SIEMPRE el Wichinion del contenedor (4097). Un «Mi PC» guardado con otro puerto (p. ej. el motor sin Docker, 4099,
-        // de otra vez que se usó ese modo) ya no existe en este modo: antes se intentaba con él, fallaba y la app te devolvía a «Conectar».
+        // «Local» es SIEMPRE el Wichinion del contenedor (4097). Un «Mi PC» guardado con otro puerto de una versión anterior ya no existe:
+        // antes se intentaba con él, fallaba y la app te devolvía a «Conectar».
+
         if (kind == "local")
         {
             Servers = Servers.Where(s => s.Kind != "local" || PuertoDe(s.Url) == LocalStack.ServerPort).ToList();
@@ -400,13 +393,6 @@ public sealed partial class AppController : ObservableObject
             }
             catch { /* si no se puede consultar, se sigue como antes */ }
         }
-        if (StartMode == "propio")
-        {
-            if (await EnsureOwnUpAsync()) { await ConnectOwnAsync(); return; }
-            Notice = "Tu motor propio (sin Docker) no está encendido. Enciéndelo aquí y pulsa «Conectar a este motor»: seguiré con tu mensaje.";
-            Screen = AppScreen.LocalStack;
-            return;
-        }
         if (AutoServerMode && ApplyAutoServer()) { await ConnectAsync(); return; }
         try
         {
@@ -417,7 +403,7 @@ public sealed partial class AppController : ObservableObject
             }
         }
         catch { }
-        Notice = "Tu Wichinion local no está encendido. Enciéndelo aquí (Docker y Wichinion) y pulsa «Conectar a Mi PC»: seguiré con tu mensaje. Si no usas Docker, cambia a «Sin Docker» en esta pantalla.";
+        Notice = "Wichi está apagado. Pulsa «Prender Wichi» y después «Abrir el chat»: seguiré con tu mensaje.";
         Screen = AppScreen.LocalStack;
     }
 
@@ -476,29 +462,8 @@ public sealed partial class AppController : ObservableObject
         await OnForegroundAsync();
     }
 
-    private readonly SemaphoreSlim _ownGate = new(1, 1);
-    /// <summary>En modo «Sin Docker»: si el Wichinion propio no responde, lo enciende solo. true = responde.</summary>
-    public async Task<bool> EnsureOwnUpAsync()
-    {
-        await _ownGate.WaitAsync();
-        try
-        {
-            var st = await Own.CheckAsync();
-            if (st.ServerUp) return true;
-            if (!st.MotorFound || !st.NodeOk) return false;
-            Notice = "Encendiendo Wichinion (este PC)…";
-            await Own.StartServerAsync();
-            var up = (await Own.CheckAsync()).ServerUp;
-            if (up) Notice = null;
-            return up;
-        }
-        catch { return false; }
-        finally { _ownGate.Release(); }
-    }
-
     public async Task OnForegroundAsync()
     {
-        if (Api != null && StartMode == "propio" && Offline && await EnsureOwnUpAsync()) { Offline = false; }
         if (Api == null) return;
         if (NeedsKey == null) _ = CheckKeyNowAsync();
         StartEvents();
@@ -869,14 +834,7 @@ public sealed partial class AppController : ObservableObject
     {
         _accounts.Save(a); _account = a; AccountError = null;
         OnPropertyChanged(nameof(Account)); OnPropertyChanged(nameof(HasAccount));
-        Screen = Servers.Count == 0 ? AppScreen.Mode : AppScreen.Home;
-        // Modo «Sin Docker»: el nombre y la contraseña de la cuenta son el usuario y la clave del Wichinion propio. Si ya estaba encendido con otras, se reinicia con las nuevas.
-        if (StartMode == "propio" && Own.MotorDir != null)
-        {
-            Api = null;
-            var o = Own.AsServer(); ServerName = o.Name; ServerUrl = o.Url; Password = o.Password; ServerKind = o.Kind; ServerUser = o.User;
-            _ = Task.Run(async () => { try { await Own.StopServerAsync(); } catch { } await EnsureOwnUpAsync(); });
-        }
+        Screen = Servers.Count == 0 ? PrimeraPantalla() : AppScreen.Home;
     }
 
     /// <summary>Cierra la sesión: olvida la cuenta de este equipo (no borra tus servidores ni tus notas).</summary>
@@ -888,16 +846,8 @@ public sealed partial class AppController : ObservableObject
         Screen = AppScreen.Account;
     }
 
-    /// <summary>«¿En qué modo comenzarás?»: Local prende Wichinion en este PC (sin Docker); Cloud guía para crear el servidor en la nube.</summary>
-    public void ChooseMode(string mode) => Screen = mode == "local" ? AppScreen.LocalChoice : AppScreen.CloudChoice;
-
-    /// <summary>Local → «¿Docker o Sin Docker?»: guarda la elección y lleva a «Mi PC».</summary>
-    public void ChooseLocalKind(string kind)
-    {
-        StartMode = kind == "docker" ? "docker" : "propio";
-        Screen = AppScreen.LocalStack;
-        Notice = kind == "docker" ? "Modo Docker: enciende Docker y el contenedor, y pulsa «Conectar a Mi PC»." : "Modo Sin Docker: enciende Wichinion y pulsa «Conectar a este motor».";
-    }
+    /// <summary>«¿En qué modo comenzarás?»: Local lleva a «Mi Wichi»; Cloud guía para crear el servidor en la nube.</summary>
+    public void ChooseMode(string mode) => Screen = mode == "local" ? AppScreen.LocalStack : AppScreen.CloudChoice;
 
     /// <summary>Cloud → «Render» (asistente de siempre) o «Configurar VPS propio» (guía paso a paso).</summary>
     public void ChooseCloudHost(string host)
@@ -991,13 +941,9 @@ public sealed partial class AppController : ObservableObject
     }
 
     /// <summary>Conecta con Wichinion de este PC en Docker (http://localhost:4097), leyendo su contraseña del contenedor.</summary>
-    /// <summary>Conecta con el motor propio (Wichinion sin Docker en 127.0.0.1:4099).</summary>
-    public Task ConnectOwnAsync() => PickServerAsync(Own.AsServer());
-
     public async Task ConnectLocalAsync()
     {
         if (AutoServerMode && ApplyAutoServer()) { await ConnectAsync(); return; }
-        if (StartMode == "propio") { await ConnectOwnAsync(); return; }
         var pw = await Stack.ReadLocalPasswordAsync();
         if (string.IsNullOrEmpty(pw)) { Error = "No encuentro la contraseña de Wichinion local. ¿Está creado el contenedor?"; return; }
         await PickServerAsync(new Server("Mi PC", $"http://localhost:{LocalStack.ServerPort}", pw, "local"));
@@ -1411,12 +1357,55 @@ public sealed partial class AppController : ObservableObject
         catch { }
     }
 
+    // ───────── Clave de API (primer paso) ─────────
+    /// <summary>En una instalación nueva la clave se pide antes de entrar; después va directo a «Mi Wichi».</summary>
+    private AppScreen PrimeraPantalla() => CatalogoProveedores.Guardado(_secrets) == null ? AppScreen.ApiKey : AppScreen.LocalStack;
+
+    public ProveedorClave ProveedorElegido => CatalogoProveedores.Guardado(_secrets)?.Proveedor ?? CatalogoProveedores.Todos[0];
+
+    /// <summary>Guarda la clave en el almacén seguro y sigue. Devuelve null, o qué está mal en la clave.</summary>
+    public string? GuardarClaveApi(ProveedorClave p, string clave)
+    {
+        if (p.Validar(clave) is { } mal) return mal;
+        CatalogoProveedores.Guardar(_secrets, p, clave);
+        if (Api != null) _ = AplicarClaveGuardadaAsync();
+        Screen = AppScreen.LocalStack;
+        return null;
+    }
+
+    /// <summary>Entrega al Wichinion de este PC la clave elegida (nunca a un servidor de la nube ni de otra persona).</summary>
+    private async Task AplicarClaveGuardadaAsync()
+    {
+        var a = Api;
+        if (a == null || CatalogoProveedores.Guardado(_secrets) is not { } g) return;
+        if (!Uri.TryCreate(a.Base, UriKind.Absolute, out var u) || !u.IsLoopback) return;
+        var (p, clave) = g;
+        try
+        {
+            if (p.Id == "nvidia")
+            {
+                var r = await a.GetAsync("/api/integration/nvidia");
+                if (r.Obj("data").Arr("connections").Count == 0)
+                    await a.PostAsync("/api/integration/nvidia/connect/key", new JsonObject { ["key"] = clave, ["label"] = "Wichi" });
+                return;
+            }
+            if ((await a.GetAsync($"/api/wichi/proveedor/{p.Id}"))?["data"]?["proveedor"]?.DeepClone() is not JsonObject cuerpo) return;
+            cuerpo["key"] = clave; cuerpo["activado"] = true;
+            await a.PutAsync($"/api/wichi/proveedor/{p.Id}", cuerpo);
+            NeedsKey = false;
+            await FetchModelsAsync();
+            if (Models.FirstOrDefault(m => m.Id == p.Modelo) is { } elegido) await SwitchModelAsync(elegido);
+        }
+        catch (Exception e) { Notice = "No pude entregar tu clave de " + p.Nombre + " a Wichi. Detalle: " + e.Message; }
+    }
     // ───────── Clave de NVIDIA ─────────
     /// <summary>Pregunta al servidor si ya tiene una clave de NVIDIA (sin leer la clave).</summary>
     public async Task CheckKeyNowAsync()
     {
         var a = Api;
         if (a == null) return;
+        await AplicarClaveGuardadaAsync();
+        if (CatalogoProveedores.Guardado(_secrets) is { Proveedor.Id: not "nvidia" }) return;
         for (int intento = 0; intento < 4; intento++)
         {
             try

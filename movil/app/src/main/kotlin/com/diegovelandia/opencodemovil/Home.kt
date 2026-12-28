@@ -264,7 +264,7 @@ fun ModeChip(kind: String, onPick: (String) -> Unit) {
 @Composable
 fun HomeScreen(vm: AppViewModel) {
     var input by rememberSaveable { mutableStateOf("") }
-    var cuenta by remember(vm.serverUrl) { mutableStateOf(vm.servers.firstOrNull { it.url == vm.serverUrl }) }
+    var cuenta by remember(vm.serverUrl, vm.servers) { mutableStateOf(vm.servers.firstOrNull { it.url == vm.serverUrl }) }
     var añadirCuenta by remember { mutableStateOf(false) }
     if (añadirCuenta) AddAccountDialog(vm) { añadirCuenta = false }
     var menu by remember { mutableStateOf(false) }
@@ -319,7 +319,7 @@ fun HomeScreen(vm: AppViewModel) {
                                 modifier = Modifier.size(24.dp),
                             )
                             Spacer(Modifier.height(4.dp))
-                            Text("Conectar a mi PC", style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                            Text("Conectar mi Wichi", style = MaterialTheme.typography.labelMedium, maxLines = 1)
                         }
                     }
                     listOf("Resume un archivo", "Depura un error", "Compara dos opciones", "Explícame este código").forEach { s ->
@@ -420,24 +420,40 @@ fun WelcomeKey(vm: AppViewModel) {
         ) {
             Spacer(Modifier.height(12.dp))
             androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.wichi_w), contentDescription = null, modifier = Modifier.size(40.dp))
-            Text("Paso 2 de 2", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // En el motor de este celular se puede elegir proveedor; un servidor remoto solo recibe la de NVIDIA desde aquí.
+            val enCelular = vm.serverKind == "local"
+            var elegido by rememberSaveable { mutableStateOf("nvidia") }
+            var abierto by remember { mutableStateOf(false) }
+            val p = ProveedorClave.por(elegido)
             Text("¡Hola! Solo falta un paso", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Para que el asistente te responda necesitas tu propia clave de NVIDIA. Es gratis, tarda unos 2 minutos y solo la usas tú.",
+                "Para que Wichi te responda necesitas tu propia clave de API. Recomendamos NVIDIA: es gratis y tarda unos 2 minutos.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            PasoGuia(1, "Crea tu cuenta gratis", "Entra con tu correo. Si ya tienes cuenta, pasa al paso 2.") {
-                FilledTonalButton(onClick = { uri.openUri("https://build.nvidia.com") }) { Text("Abrir la página de NVIDIA") }
+            if (enCelular) {
+                Box {
+                    FilledTonalButton(onClick = { abierto = true }) {
+                        Text("Proveedor: " + p.nombre + (if (p.id == "nvidia") " (recomendado)" else "") + "  ▾")
+                    }
+                    androidx.compose.material3.DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+                        ProveedorClave.TODOS.forEach { o ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = { Text(o.nombre + if (o.id == "nvidia") " (recomendado)" else "") },
+                                onClick = { elegido = o.id; abierto = false; clave = ""; aviso = null },
+                            )
+                        }
+                    }
+                }
             }
-            PasoGuia(2, "Crea tu clave y cópiala", "Pulsa «Generate API Key», ponle cualquier nombre y copia el texto largo que empieza por nvapi-.") {
-                FilledTonalButton(onClick = { uri.openUri("https://build.nvidia.com/settings/api-keys") }) { Text("Abrir la página de claves") }
+            PasoGuia(1, "Consigue tu clave de ${p.nombre}", p.pasos.joinToString("\n")) {
+                FilledTonalButton(onClick = { uri.openUri(p.url) }) { Text("Abrir la página de claves") }
             }
-            PasoGuia(3, "Pégala aquí", "Vuelve a esta app y pega la clave.") {
+            PasoGuia(2, "Pégala aquí", "Vuelve a esta app y pega la clave.") {
                 OutlinedTextField(
                     value = clave,
                     onValueChange = { clave = it.trim(); aviso = null },
-                    placeholder = { Text("nvapi-…") },
+                    placeholder = { Text(p.prefijo + "…") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -450,14 +466,15 @@ fun WelcomeKey(vm: AppViewModel) {
                     Button(
                         enabled = clave.isNotBlank(),
                         onClick = {
-                            if (!clave.startsWith("nvapi-") || clave.length < 20) aviso = "Esa clave no parece correcta: debe empezar por nvapi-"
-                            else { aviso = null; vm.saveNvidiaKey(clave); clave = "" }
+                            val mal = p.validar(clave)
+                            if (mal != null) aviso = mal
+                            else { aviso = null; vm.saveNvidiaKey(clave, proveedor = p.id); clave = "" }
                         },
                     ) { Text("Guardar y empezar") }
                 }
                 (aviso ?: vm.keyMsg)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
-            TextButton(onClick = { vm.welcomeDismissed = true }) { Text("Ahora no") }
+            if (!enCelular) TextButton(onClick = { vm.welcomeDismissed = true }) { Text("Ahora no") }
         }
     }
 }

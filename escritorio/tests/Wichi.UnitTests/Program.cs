@@ -8,6 +8,8 @@ try
     UpdaterTests.Run();
     SettingsTests.Run();
     ReparacionTests.Run();
+    await ArranqueTests.RunAsync();
+    await PaquetesTests.RunAsync();
     Console.WriteLine("========================================================================");
     Console.WriteLine("✅ Todas las pruebas del Grupo 1 pasaron correctamente.");
 }
