@@ -1359,7 +1359,7 @@ public sealed partial class AppController : ObservableObject
 
     // ───────── Clave de API (primer paso) ─────────
     /// <summary>En una instalación nueva la clave se pide antes de entrar; después va directo a «Mi Wichi».</summary>
-    private AppScreen PrimeraPantalla() => CatalogoProveedores.Guardado(_secrets) == null ? AppScreen.ApiKey : AppScreen.LocalStack;
+    private AppScreen PrimeraPantalla() => LocalStack.PackageDir == null && CatalogoProveedores.Guardado(_secrets) == null ? AppScreen.ApiKey : AppScreen.LocalStack;   // el paquete de macOS usa un modelo local: no necesita clave
 
     public ProveedorClave ProveedorElegido => CatalogoProveedores.Guardado(_secrets)?.Proveedor ?? CatalogoProveedores.Todos[0];
 
