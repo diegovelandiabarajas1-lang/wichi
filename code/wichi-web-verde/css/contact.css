@@ -1,0 +1,35 @@
+/* ==========================================================================
+   Wichi — Contacto
+   ========================================================================== */
+
+.contact-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: clamp(1.5rem, 5vw, 3rem);
+  align-items: start;
+}
+.faq-item { margin-bottom: var(--space-4); }
+.faq-item h3 { font-size: var(--text-xl); color: var(--wichi-green); margin-bottom: var(--space-2); }
+.faq-item p { margin: 0; }
+
+.sticky-sidebar { position: sticky; top: 96px; }
+.sticky-sidebar > h3 { font-size: var(--text-xl); color: var(--wichi-green); margin-bottom: var(--space-4); }
+.link-list { display: flex; flex-direction: column; }
+.link-list li { border-bottom: 1px solid var(--border-subtle); }
+.link-list li:last-child { border-bottom: none; }
+.link-list a { display: block; padding: var(--space-3) 0; font-weight: 600; }
+
+.dev-note {
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  background: var(--bg-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.dev-note h4 { font-size: var(--text-base); color: var(--wichi-mint); margin-bottom: var(--space-2); }
+.dev-note p { font-size: var(--text-sm); margin: 0; }
+
+@media (max-width: 900px) {
+  .contact-layout { grid-template-columns: 1fr; }
+  .sticky-sidebar { position: static; }
+}

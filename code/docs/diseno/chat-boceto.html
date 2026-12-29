@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wichi — Boceto Pantalla de Chat</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    background: #0E1013;
+    color: #E6E8EB;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ===== Layout principal ===== */
+  .app {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+  }
+
+  /* ===== Sidebar izquierda ===== */
+  .sidebar {
+    width: 260px;
+    background: #0F1216;
+    border-right: 1px solid #1F2329;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-shadow: 4px 0 12px rgba(0,0,0,0.15);
+    z-index: 100;
+  }
+
+  .sidebar-header {
+    padding: 20px 18px;
+    border-bottom: 1px solid #1F2329;
+    background: linear-gradient(180deg, #171A1F 0%, #0F1216 100%);
+    position: relative;
+    z-index: 10;
+  }
+
+  .logo-wrap {
+    display: flex; align-items: center; gap: 10px;
+  }
+
+  .logo {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #2FBF4A 0%, #81C995 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; color: #06210D; font-size: 17px; letter-spacing: -1px;
+    box-shadow: 0 4px 12px rgba(47,191,74,0.35);
+  }
+
+  .sidebar-header h1 {
+    font-size: 19px; font-weight: 700; letter-spacing: -0.4px;
+    color: #E6E8EB;
+  }
+  .sidebar-header h1 small {
+    font-size: 11px; font-weight: 400; color: #5C6370; margin-left: 4px; vertical-align: 1px;
+  }
+
+  .sidebar-search {
+    padding: 14px 18px;
+    border-bottom: 1px solid #1F2329;
+  }
+  .sidebar-search input {
+    width: 100%; background: #171A1F; border: 1px solid #2A2F36;
+    border-radius: 12px; padding: 10px 14px; color: #E6E8EB;
+    font-size: 13px; outline: none; transition: all 0.2s;
+  }
+  .sidebar-search input:focus { border-color: #2FBF4A; background: #1F2329; }
+  .sidebar-search input::placeholder { color: #5C6370; }
+
+  .sidebar-actions {
+    padding: 10px 16px; display: flex; flex-direction: column; gap: 6px;
+    border-bottom: 1px solid #1F2329;
+  }
+
+  .btn-action {
+    display: flex; align-items: center; gap: 12px;
+    background: transparent; border: 1px solid transparent; color: #E6E8EB;
+    padding: 11px 14px; border-radius: 11px; cursor: pointer;
+    font-size: 13.5px; font-weight: 500; text-align: left; width: 100%;
+    transition: all 0.18s;
+  }
+  .btn-action:hover { background: #171A1F; border-color: #2A2F36; }
+  .btn-action.primary { background: #2FBF4A; color: #06210D; border-color: #2FBF4A; font-weight: 600; }
+  .btn-action.primary:hover { background: #3ed65a; border-color: #3ed65a; }
+  .btn-action.secondary { background: #1F2329; border-color: #2A2F36; color: #B9BFC6; }
+  .btn-action.secondary:hover { color: #E6E8EB; border-color: #3A4049; }
+
+  .btn-action .ico {
+    width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .btn-action.primary .ico { color: #06210D; }
+  .btn-action.secondary .ico { color: #9AA0A6; }
+
+  .sidebar-divider {
+    height: 1px; background: #1F2329; margin: 10px 0;
+  }
+
+  .sidebar-section {
+    font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em;
+    color: #5C6370; padding: 14px 16px 6px; font-weight: 600;
+  }
+
+  .sidebar-list {
+    flex: 1; overflow-y: auto; padding: 6px 0;
+  }
+
+  .chat-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 16px; cursor: pointer; border-radius: 0 14px 14px 0;
+    margin: 2px 8px; border: 1px solid transparent; transition: all 0.18s;
+  }
+  .chat-item:hover { background: #171A1F; border-color: #2A2F36; }
+  .chat-item.active {
+    background: linear-gradient(90deg, #2FBF4A 0%, #3ed65a 100%);
+    color: #06210D; border-color: #2FBF4A; margin: 2px 0;
+    box-shadow: 0 4px 12px rgba(47,191,74,0.25);
+  }
+  .chat-item.active .chat-item-title { color: #06210D; font-weight: 700; }
+  .chat-item.active .chat-item-preview { color: #064a10; }
+
+  .chat-item-avatar {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: #2A2F36; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0; border: 1px solid #3A4049;
+  }
+  .chat-item.active .chat-item-avatar { background: #064a10; color: #81C995; border-color: #81C995; }
+
+  .chat-item-info { flex: 1; min-width: 0; }
+  .chat-item-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #E6E8EB; }
+  .chat-item-preview { font-size: 12px; color: #9AA0A6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 3px; }
+
+  .chat-item-time { font-size: 11px; color: #5C6370; margin-left: 6px; white-space: nowrap; }
+
+  .sidebar-footer {
+    padding: 14px 16px; border-top: 1px solid #1F2329;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .sidebar-footer .btn-footer {
+    display: flex; align-items: center; gap: 10px;
+    background: transparent; border: 1px solid #2A2F36; color: #9AA0A6;
+    padding: 10px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; text-align: left; width: 100%;
+  }
+  .sidebar-footer .btn-footer:hover { background: #171A1F; color: #E6E8EB; border-color: #3A4049; }
+
+  /* ===== Área principal de chat ===== */
+  .main {
+    flex: 1; display: flex; flex-direction: column;
+    background: #0E1013;
+    position: relative;
+  }
+
+  .chat-header {
+    height: 60px; border-bottom: 1px solid #1F2329;
+    display: flex; align-items: center; padding: 0 24px;
+    background: #121519;
+  }
+
+  .chat-header-left { display: flex; align-items: center; gap: 14px; }
+  .chat-status { width: 9px; height: 9px; background: #81C995; border-radius: 50%; box-shadow: 0 0 8px #81C995; }
+  .chat-title { font-size: 16px; font-weight: 700; }
+  .chat-subtitle { font-size: 12.5px; color: #9AA0A6; }
+
+  .chat-header-right { margin-left: auto; display: flex; gap: 10px; }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: #171A1F; border: 1px solid #2A2F36;
+    color: #9AA0A6; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 16px; transition: all 0.18s;
+  }
+  .icon-btn:hover { background: #1F2329; color: #E6E8EB; border-color: #3A4049; transform: translateY(-1px); }
+
+  /* ===== Mensajes ===== */
+  .messages {
+    flex: 1; overflow-y: auto; padding: 26px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+
+  .message { display: flex; gap: 12px; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .message.own { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: #2A2F36; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15px; flex-shrink: 0; border: 1px solid #3A4049;
+  }
+  .message.own .avatar { background: #2FBF4A; color: #06210D; border-color: #2FBF4A; box-shadow: 0 0 12px rgba(47,191,74,0.3); }
+
+  .bubble {
+    max-width: 70%; padding: 11px 16px; border-radius: 16px;
+    font-size: 14.5px; line-height: 1.6; color: #E6E8EB;
+  }
+  .bubble.assistant { background: #171A1F; border: 1px solid #2A2F36;
+    border-bottom-left-radius: 5px; }
+  .bubble.own { background: #2FBF4A; color: #06210D;
+    border-bottom-right-radius: 5px; }
+
+  .message-meta { font-size: 11px; color: #5C6370; margin-top: 7px;
+    display: flex; align-items: center; gap: 6px; }
+
+  .typing-indicator {
+    display: flex; gap: 5px; padding: 11px 16px;
+    background: #171A1F; border: 1px solid #2A2F36;
+    border-radius: 16px; border-bottom-left-radius: 5px;
+    width: fit-content; max-width: 220px;
+  }
+  .typing-dot { width: 8px; height: 8px; background: #9AA0A6; border-radius: 50%;
+    animation: bounce 1.4s infinite ease-in-out both; }
+  .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+  .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+  @keyframes bounce { 0%,80%,100%{transform:scale(0.9);} 40%{transform:scale(1.15);} }
+
+  .empty-state {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    text-align: center; color: #9AA0A6;
+  }
+  .empty-icon { width: 72px; height: 72px; background: #171A1F; border: 1px solid #2A2F36;
+    border-radius: 18px; display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px; font-size: 34px; opacity: 0.4; }
+  .empty-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; color: #E6E8EB; }
+  .empty-sub { font-size: 15px; max-width: 420px; margin: 0 auto; line-height: 1.7; color: #9AA0A6; }
+
+  /* ===== Input de mensaje ===== */
+  .input-area {
+    height: 80px; border-top: 1px solid #1F2329;
+    padding: 14px 24px; background: #121519;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .input-wrapper {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    background: #171A1F; border: 1px solid #2A2F36;
+    border-radius: 16px; padding: 6px 16px;
+  }
+
+  .input-wrapper input {
+    flex: 1; background: transparent; border: none;
+    color: #E6E8EB; font-size: 15px; outline: none; padding: 8px 0;
+  }
+  .input-wrapper input::placeholder { color: #5C6370; }
+
+  .send-btn {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: #2FBF4A; color: #06210D;
+    border: none; cursor: pointer; font-size: 19px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(47,191,74,0.35);
+    transition: all 0.18s;
+  }
+  .send-btn:hover { background: #3ed65a; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(47,191,74,0.45); }
+  .send-btn:disabled { background: #3A4049; color: #7E838C; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-icon-small {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: #171A1F; border: 1px solid #2A2F36;
+    color: #9AA0A6; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 17px;
+    transition: all 0.18s;
+  }
+  .btn-icon-small:hover { background: #1F2329; color: #E6E8EB; border-color: #3A4049; transform: translateY(-1px); }
+
+  /* ===== Panel derecho (VM / Escritorio virtual) — sin acciones de mouse ===== */
+  .right-panel {
+    width: 380px; background: #0F1216; border-left: 1px solid #1F2329;
+    display: flex; flex-direction: column; flex-shrink: 0;
+    position: relative;
+    box-shadow: -4px 0 12px rgba(0,0,0,0.15);
+  }
+
+  .panel-header {
+    height: 60px; border-bottom: 1px solid #1F2329;
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+    background: #171A1F;
+  }
+
+  .panel-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 9px; color: #E6E8EB; }
+  .panel-dot { width: 8px; height: 8px; background: #81C995; border-radius: 50%; box-shadow: 0 0 8px #81C995; }
+
+  .panel-content { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+
+  .card {
+    background: #171A1F; border: 1px solid #2A2F36; border-radius: 16px; padding: 20px;
+  }
+  .card h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: #9AA0A6; margin-bottom: 16px; font-weight: 700; }
+
+  .vm-screen {
+    width: 100%; aspect-ratio: 16/9; background: #0a0a0a;
+    border-radius: 12px; border: 1px solid #2A2F36;
+    position: relative; overflow: hidden;
+  }
+  .vm-screen img { width: 100%; height: 100%; object-fit: cover; opacity: 0.55; }
+  .vm-overlay {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; color: #9AA0A6;
+    background: rgba(15,18,22,0.7);
+  }
+  .vm-overlay .vm-icon { width: 56px; height: 56px; background: #171A1F; border: 1px solid #2A2F36;
+    border-radius: 14px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px; font-size: 30px; opacity: 0.5; }
+  .vm-overlay p { font-size: 15px; font-weight: 500; }
+
+  .vm-controls { display: flex; gap: 10px; margin-top: 14px; }
+  .vm-btn {
+    flex: 1; padding: 11px; border-radius: 10px; border: 1px solid #2A2F36;
+    background: #1F2329; color: #E6E8EB; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.18s;
+  }
+  .vm-btn:hover { border-color: #3A4049; background: #252A32; }
+  .vm-btn.primary { background: #2FBF4A; color: #06210D; border-color: #2FBF4A; }
+  .vm-btn.primary:hover { background: #3ed65a; border-color: #3ed65a; }
+
+  .divider { height: 1px; background: #1F2329; margin: 12px 0; }
+
+  .status-row {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 13px;
+  }
+  .status-indicator { width: 8px; height: 8px; background: #F28B82; border-radius: 50%; }
+  .status-text { color: #E6E8EB; font-weight: 600; }
+  .status-hint { font-size: 12.5px; color: #9AA0A6; margin-top: 10px; line-height: 1.6; }
+
+  /* ===== Scrollbar ===== */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #3A4049; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #4B515C; }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 900px) {
+    .right-panel { display: none; }
+    .sidebar { width: 240px; }
+  }
+  @media (max-width: 600px) {
+    .sidebar { position: absolute; z-index: 10; transform: translateX(-100%); transition: transform 0.25s; }
+    .sidebar.open { transform: translateX(0); }
+    .bubble { max-width: 88%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Sidebar Izquierda — Rediseño híbrido con logos actuales -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-wrap">
+        <div class="logo">W</div>
+        <h1>Wichi <small>IA</small></h1>
+      </div>
+    </div>
+
+    <div class="sidebar-search">
+      <input type="text" placeholder="Buscar conversaciones…">
+    </div>
+
+    <div class="sidebar-actions">
+      <button class="btn-action primary"><span class="ico">&#10003;</span> Nueva conversación</button>
+      <button class="btn-action secondary"><span class="ico">&#128196;</span> Historial completo</button>
+      <button class="btn-action secondary"><span class="ico">&#128214;</span> Base de conocimiento</button>
+      <button class="btn-action secondary"><span class="ico">&#128195;</span> Proyectos</button>
+      <button class="btn-action secondary"><span class="ico">&#128204;</span> Consumo de tokens</button>
+      <button class="btn-action secondary"><span class="ico">&#128187;</span> Mi PC (servidor local)</button>
+    </div>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-section">Recientes</div>
+    <div class="sidebar-list">
+      <div class="chat-item active">
+        <div class="chat-item-avatar">U</div>
+        <div class="chat-item-info">
+          <div class="chat-item-title">Usa la VM</div>
+          <div class="chat-item-preview">Hola, usa la VM para navegar</div>
+        </div>
+        <div class="chat-item-time">14:32</div>
+      </div>
+      <div class="chat-item">
+        <div class="chat-item-avatar">P</div>
+        <div class="chat-item-info">
+          <div class="chat-item-title">Proyecto Q4</div>
+          <div class="chat-item-preview">Revisar el documento de estrategia</div>
+        </div>
+        <div class="chat-item-time">Ayer</div>
+      </div>
+      <div class="chat-item">
+        <div class="chat-item-avatar">C</div>
+        <div class="chat-item-info">
+          <div class="chat-item-title">Código Python</div>
+          <div class="chat-item-preview">¿Cómo optimizar este bucle?</div>
+        </div>
+        <div class="chat-item-time">Lunes</div>
+      </div>
+      <div class="chat-item">
+        <div class="chat-item-avatar">M</div>
+        <div class="chat-item-info">
+          <div class="chat-item-title">Reunión equipo</div>
+          <div class="chat-item-preview">Resumen de la reunión de ayer</div>
+        </div>
+        <div class="chat-item-time">Vie 14:00</div>
+      </div>
+      <div class="chat-item">
+        <div class="chat-item-avatar">V</div>
+        <div class="chat-item-info">
+          <div class="chat-item-title">Viaje a Tokio</div>
+          <div class="chat-item-preview">Itinerario y reservas</div>
+        </div>
+        <div class="chat-item-time">Jue 09:15</div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="btn-footer"><span class="ico">&#9881;</span> Ajustes</button>
+      <button class="btn-footer"><span class="ico">&#128270;</span> Desconectar servidor</button>
+    </div>
+  </aside>
+
+  <!-- Área Principal -->
+  <main class="main">
+    <header class="chat-header">
+      <div class="chat-header-left">
+        <div class="chat-status"></div>
+        <div>
+          <div class="chat-title">Usa la VM</div>
+          <div class="chat-subtitle">En línea · Modelo: Nemotron 3.5 Lightning</div>
+        </div>
+      </div>
+      <div class="chat-header-right">
+        <button class="icon-btn" title="Adjuntar">&#128206;</button>
+        <button class="icon-btn" title="Configuración">&#9881;</button>
+      </div>
+    </header>
+
+    <div class="messages" id="messages">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">&#128172;</div>
+        <div class="empty-title">Empieza una conversación</div>
+        <div class="empty-sub">Escribe algo abajo o elige una conversación reciente de la izquierda.</div>
+      </div>
+
+      <div class="message">
+        <div class="avatar">W</div>
+        <div>
+          <div class="bubble assistant">Hola. Soy Wichi, tu asistente de IA. Puedo ayudarte a escribir, programar, analizar datos o controlar el escritorio virtual. ¿En qué te gustaría trabajar hoy?</div>
+          <div class="message-meta">&#10003; Entregado · hace un momento</div>
+        </div>
+      </div>
+
+      <div class="message own">
+        <div>
+          <div class="bubble own">¿Puedes abrir el navegador en la VM y buscar información sobre modelos de lenguaje?</div>
+          <div class="message-meta">&#10003;&#10003; Leído · 14:30</div>
+        </div>
+        <div class="avatar">U</div>
+      </div>
+
+      <div class="message">
+        <div class="avatar">W</div>
+        <div>
+          <div class="bubble assistant">Claro, lo abro en el escritorio virtual y busco esa información para ti.</div>
+          <div class="message-meta">&#10003; Entregado · 14:31</div>
+        </div>
+      </div>
+
+      <div class="message typing-msg">
+        <div class="avatar">W</div>
+        <div>
+          <div class="typing-indicator">
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+            <div class="typing-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <button class="btn-icon-small" title="Voz">&#127909;</button>
+      <div class="input-wrapper">
+        <input type="text" placeholder="Escribe un mensaje…">
+      </div>
+      <button class="send-btn" title="Enviar">&#8593;</button>
+      <button class="btn-icon-small" title="Más opciones">&#8942;</button>
+    </div>
+  </main>
+
+  <!-- Panel Derecho (VM / Escritorio virtual) — sin acciones de mouse -->
+  <aside class="right-panel">
+    <div class="panel-header">
+      <div class="panel-title"><span class="panel-dot"></span> Escritorio virtual</div>
+      <button class="icon-btn" style="width:30px;height:30px;font-size:14px;">&#10005;</button>
+    </div>
+    <div class="panel-content">
+      <div class="card">
+        <h3>Pantalla en vivo</h3>
+        <div class="vm-screen">
+          <img src="https://via.placeholder.com/1280x800/1a1a1a/ffffff?text=Pantalla+de+la+VM" alt="VM">
+          <div class="vm-overlay">
+            <div class="vm-icon">&#128185;</div>
+            <p>Sin conexión activa. Enciende la VM para ver la pantalla.</p>
+          </div>
+        </div>
+        <div class="vm-controls">
+          <button class="vm-btn primary">Iniciar VM</button>
+          <button class="vm-btn">Capturar</button>
+          <button class="vm-btn">Zoom</button>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="card">
+        <h3>Estado</h3>
+        <div class="status-row">
+          <div class="status-indicator"></div>
+          <span class="status-text">VM desconectada</span>
+        </div>
+        <div class="status-hint">
+          Conecta la VM desde Ajustes &gt; Herramientas &gt; VM para controlar el escritorio sin abrir una web externa.
+        </div>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+  const input = document.querySelector('.input-wrapper input');
+  const empty = document.getElementById('emptyState');
+  const typing = document.querySelector('.typing-msg');
+
+  input.addEventListener('input', () => {
+    if (input.value.trim().length > 0 && empty) empty.style.display = 'none';
+  });
+
+  const sendBtn = document.querySelector('.send-btn');
+  sendBtn.addEventListener('click', () => {
+    const text = input.value.trim();
+    if (!text) return;
+
+    if (typing) typing.remove();
+
+    const msg = document.createElement('div');
+    msg.className = 'message own';
+    msg.innerHTML = `
+      <div>
+        <div class="bubble own">${escapeHtml(text)}</div>
+        <div class="message-meta">Enviando…</div>
+      </div>
+      <div class="avatar">U</div>
+    `;
+    const messages = document.getElementById('messages');
+    messages.appendChild(msg);
+    messages.scrollTop = messages.scrollHeight;
+    input.value = '';
+
+    setTimeout(() => {
+      const resp = document.createElement('div');
+      resp.className = 'message';
+      resp.innerHTML = `
+        <div class="avatar">W</div>
+        <div>
+          <div class="bubble assistant">He recibido tu mensaje: "<strong>${escapeHtml(text)}</strong>". (Este es un boceto visual, no hay conexión real a la API)</div>
+          <div class="message-meta">&#10003; Entregado · ahora</div>
+        </div>
+      `;
+      messages.appendChild(resp);
+      messages.scrollTop = messages.scrollHeight;
+    }, 1500);
+  });
+
+  input.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendBtn.click();
+  });
+
+  function escapeHtml(t) {
+    const d = document.createElement('div');
+    d.textContent = t;
+    return d.innerHTML;
+  }
+</script>
+
+</body>
+</html>

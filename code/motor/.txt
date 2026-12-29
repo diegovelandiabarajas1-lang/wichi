@@ -1,0 +1,193 @@
+Via 'product.json#extensionEnabledApiProposals' extension 'ms-vscode.remote-repositories' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.vscode-pull-request-github' wants API proposal 'agentsWindowActivation' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Via 'product.json#extensionEnabledApiProposals' extension 'github.remotehub' wants API proposal 'timeline' but that proposal DOES NOT EXIST. Likely, the proposal has been finalized (check 'vscode.d.ts') or was abandoned.
+Extension 'github.copilot-chat' appears in product.json but enables LESS API proposals than the extension wants.
+package.json (LOSES): agentSessionsWorkspace
+speech
+structuralDiff
+agentsWindowConfiguration
+chatDebug
+chatHooks
+envIsConnectionMetered
+extensionsAny
+newSymbolNamesProvider
+interactive
+codeActionAI
+activeComment
+commentReveal
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+documentFiltersExclusive
+embeddings
+findTextInFiles
+findTextInFiles2
+languageModelToolSupportsModel
+findFiles2
+textSearchProvider
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+chatParticipantAdditions
+defaultChatParticipant
+contribSourceControlInputBoxMenu
+authLearnMore
+authIssuers
+testObserver
+aiTextSearchProvider
+chatParticipantPrivate
+chatProvider
+contribDebugCreateConfiguration
+chatReferenceDiagnostic
+textSearchProvider2
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelPricing
+languageModelRateLimit
+inlineCompletionsAdditions
+chatStatusItem
+chatInputNotification
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+languageModelThinkingPart
+chatSessionsProvider
+devDeviceId
+contribEditorContentMenu
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+environmentPower
+terminalTitle
+toolInvocationApproveCombination
+chatSessionCustomizationProvider
+product.json (WINS): agentSessionsWorkspace
+agentsWindowConfiguration
+interactive
+terminalDataWriteEvent
+terminalExecuteCommandEvent
+terminalSelection
+terminalQuickFixProvider
+chatParticipantAdditions
+defaultChatParticipant
+embeddings
+chatProvider
+mappedEditsProvider
+aiRelatedInformation
+aiSettingsSearch
+codeActionAI
+findTextInFiles
+findTextInFiles2
+textSearchProvider
+textSearchProvider2
+activeComment
+commentReveal
+contribSourceControlInputBoxMenu
+contribCommentEditorActionsMenu
+contribCommentThreadAdditionalMenu
+contribCommentsViewThreadMenus
+contribChatEditorInlineGutterMenu
+extensionAffinity
+newSymbolNamesProvider
+findFiles2
+chatReferenceDiagnostic
+extensionsAny
+authLearnMore
+authIssuers
+testObserver
+aiTextSearchProvider
+documentFiltersExclusive
+chatParticipantPrivate
+contribDebugCreateConfiguration
+inlineCompletionsAdditions
+chatReferenceBinaryData
+languageModelSystem
+languageModelCapabilities
+languageModelThinkingPart
+languageModelToolSupportsModel
+chatStatusItem
+taskProblemMatcherStatus
+contribLanguageModelToolSets
+textDocumentChangeReason
+resolvers
+taskExecutionTerminal
+dataChannels
+chatSessionsProvider
+chatSessionCustomizationProvider
+devDeviceId
+contribEditorContentMenu
+tokenInformation
+toolInvocationApproveCombination
+chatPromptFiles
+mcpServerDefinitions
+tabInputMultiDiff
+workspaceTrust
+chatHooks
+chatDebug
+envIsConnectionMetered
+environmentPower
+terminalTitle
+languageModelPricing
+languageModelRateLimit
+chatInputNotification
+speech
+DELTA: structuralDiff
+Proceeding with EXTRA proposals (structuralDiff) because extension is in development mode. Still, this EXTENSION WILL BE BROKEN unless product.json is updated.
+(node:7936) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `Code --trace-deprecation ...` to show where the warning was created)
+[main 2026-11-19T21:34:41.122Z] [AgentHost:stderr] Unknown channel: agentHostManagement
+
+[main 2026-11-19T21:34:41.180Z] [AgentHost:stderr] Unknown channel: agentHostManagement
+
+[CopilotCliAgentPluginDiscovery] Failed to read runtime plugin inventory { name: 'Unknown channel' }
+[main 2026-11-19T21:34:41.483Z] [AgentHost:stderr] (node:17600) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+(Use `Code --trace-deprecation ...` to show where the warning was created)
+
+[CloudSandboxApi] No 'github' session with scopes [read:user, user:email, repo, workflow]
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+[AgentHostCustomizationMarketplace] Unable to load session-bound SDK installation receipts { name: 'Error' }
+Error: Cannot find module 'd:\Wichi\motor\test\vscode-real\index.js'
+Require stack:
+- d:\Microsoft VS Code\8a14f0cc1b\resources\app\out\vs\workbench\api\node\extensionHostProcess.js
+	at node:internal/modules/cjs/loader:1571:15
+	at Module.<anonymous> (node:electron/js2c/utility_init:2:16262)
+	at Module._resolveFilename (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:310:32302)
+	at wrapResolveFilename (node:internal/modules/cjs/loader:1125:27)
+	at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1149:10)
+	at defaultResolve (node:internal/modules/cjs/loader:1206:20)
+	at nextStep (node:internal/modules/customization_hooks:189:26)
+	at resolve (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/bootstrap-fork.js:29:994)
+	at nextStep (node:internal/modules/customization_hooks:189:26)
+	at resolve (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:313:113)
+	at nextStep (node:internal/modules/customization_hooks:189:26)
+	at resolveWithHooks (node:internal/modules/customization_hooks:418:10)
+	at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1219:25)
+	at node:internal/modules/cjs/loader:1348:5
+	at Module.<anonymous> (node:electron/js2c/node_init:2:18263)
+	at Module.<anonymous> (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:479:7736)
+	at Module.<anonymous> (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:310:32024)
+	at Module._load (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:302:28125)
+	at wrapModuleLoad (node:internal/modules/cjs/loader:268:19)
+	at Module.require (node:internal/modules/cjs/loader:1681:12)
+	at require (node:internal/modules/helpers:159:16)
+	at eA._doLoadModule (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:313:1487)
+	at eA._loadCommonJSModule (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:313:1630)
+	at eA._doHandleExtensionTests (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:172:22104)
+	at async eA.$extensionTestsExecute (file:///d:/Microsoft%20VS%20Code/8a14f0cc1b/resources/app/out/vs/workbench/api/node/extensionHostProcess.js:172:21735)

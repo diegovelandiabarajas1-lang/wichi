@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Prueba de «Wichi para PC» (su Wichi.Core real, sin modificarlo) contra el Wichinion. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="D:\Wichi\escritorio\src\Wichi.Core\Wichi.Core.csproj" />
+  </ItemGroup>
+</Project>

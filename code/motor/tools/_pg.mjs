@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+const pw = fs.readFileSync('D:/ProyectNona/OpenCode/docker/opencode-password.txt','utf8').trim();
+const H={Authorization:'Basic '+Buffer.from('opencode:'+pw).toString('base64')};
+const g=async p=>{const r=await fetch('http://localhost:4096'+p,{headers:H});const t=await r.text();return [r.status,t]};
+const sl=(await (await fetch('http://localhost:4096/api/session?limit=200',{headers:H})).json());
+console.log('sessions',sl.data.length,'cursor?',!!sl.cursor, Object.keys(sl));
+const id=sl.data[sl.data.length-1].id;
+let [s,t]=await g(`/api/session/${id}/message?limit=100`); let j=JSON.parse(t); console.log('msgs',j.data.length,Object.keys(j),JSON.stringify(j.cursor||null).slice(0,100));
+[s,t]=await g(`/api/session/${id}/message?limit=2&order=desc`); j=JSON.parse(t); console.log(j.data.map(m=>m.type), Buffer.from(j.cursor.next,'base64url').toString(), Buffer.from(j.cursor.previous,'base64url').toString());
+[s,t]=await g(`/api/session/${id}/message?limit=2&order=desc&cursor=${j.cursor.next}`); console.log(s,t.slice(0,300));
+[s,t]=await g(`/api/session/${id}/message?limit=2&order=desc&cursor=${j.cursor.previous}`); console.log(s,t.slice(0,200));
+[s,t]=await g(`/api/session/ses_nope`); console.log(s,t);
+[s,t]=await g(`/api/nope`); console.log(s,t.slice(0,200));
+const r=await fetch('http://localhost:4096/api/info'); console.log('noauth',r.status,r.headers.get('www-authenticate'),await r.text());

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="hablar"
+        android:enabled="true"
+        android:icon="@drawable/ic_mic"
+        android:shortcutShortLabel="@string/atajo_hablar_corto"
+        android:shortcutLongLabel="@string/atajo_hablar_largo">
+        <intent
+            android:action="com.diegovelandia.opencodemovil.HABLAR"
+            android:targetPackage="com.diegovelandia.opencodemovil"
+            android:targetClass="com.diegovelandia.opencodemovil.MainActivity" />
+    </shortcut>
+</shortcuts>

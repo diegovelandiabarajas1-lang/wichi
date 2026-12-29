@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Wichi.VisualDemo.Views.UsersView">
+
+    <Grid Margin="32,24,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,24">
+            <TextBlock Classes="title" Text="Usuarios y Equipos" />
+            <TextBlock Classes="subtitle" Text="Gestiona miembros del equipo y agentes. Solo demostración visual." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="16">
+
+                <!-- Miembros del equipo -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="section-title" Text="Miembros del equipo" />
+                        <Grid ColumnDefinitions="60,*,Auto,Auto" ColumnSpacing="12" Margin="0,8,0,0">
+                            <Ellipse Width="40" Height="40" Fill="#00FF88" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Diego Velandia" FontSize="13.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                                <TextBlock Text="Propietario • @diegovelandia" FontSize="11.5" Foreground="#9AA0A6" />
+                            </StackPanel>
+                            <Ellipse Width="8" Height="8" Fill="#00FF88" Grid.Column="2" VerticalAlignment="Center" />
+                            <TextBlock Text="Activo" Grid.Column="3" FontSize="12" Foreground="#00FF88" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Agentes -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="section-title" Text="Agentes disponibles" />
+                        <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12" Margin="0,8,0,0">
+                            <Ellipse Width="36" Height="36" Fill="#00D4FF" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Wichi (Principal)" FontSize="13.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                                <TextBlock Text="Agente general de propósito" FontSize="11.5" Foreground="#9AA0A6" />
+                            </StackPanel>
+                            <TextBlock Text="Activo" Grid.Column="2" FontSize="12" Foreground="#00FF88" VerticalAlignment="Center" />
+                        </Grid>
+                        <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="12" Margin="0,8,0,0">
+                            <Ellipse Width="36" Height="36" Fill="#F28B82" />
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock Text="Planificador" FontSize="13.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                                <TextBlock text="Crea planes de ejecución para proyectos" FontSize="11.5" Foreground="#9AA0A6" />
+                            </StackPanel>
+                            <TextBlock Text="Disponible" Grid.Column="2" FontSize="12" Foreground="#00FF88" VerticalAlignment="Center" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Agregar miembro -->
+                <Border Classes="card" Padding="20">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Invitar miembro" FontSize="13.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                            <TextBlock Text="Agrega personas a tu equipo de Wichi" FontSize="11.5" Foreground="#9AA0A6" />
+                        </StackPanel>
+                        <Button Classes="primary" Content="+ Invitar" Width="100" HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

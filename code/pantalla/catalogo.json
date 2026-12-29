@@ -1,0 +1,24 @@
+[
+  {
+    "id": "thunderbird",
+    "nombre": "Thunderbird",
+    "descripcion": "Cliente de correo de Mozilla (sin cuentas configuradas).",
+    "url": "https://download-installer.cdn.mozilla.net/pub/thunderbird/releases/161.0/linux-x86_64/en-US/thunderbird-161.0.tar.xz",
+    "sha256": "dabba4ad768d14d3d840947ed966377a0978e3c16546fe429ac371ca2ae5c055",
+    "tipo": "tar.xz",
+    "ejecutable": "thunderbird/thunderbird",
+    "args": ["--no-remote"],
+    "maxMB": 200
+  },
+  {
+    "id": "godot",
+    "nombre": "Godot (editor 4.7.2)",
+    "descripcion": "Editor del motor de juegos Godot; sirve para abrir y probar proyectos de /workspace.",
+    "url": "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip",
+    "sha256": "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4",
+    "tipo": "zip",
+    "ejecutable": "Godot_v4.7.2-stable_linux.x86_64",
+    "args": ["--rendering-method", "gl_compatibility", "--rendering-driver", "opengl3"],
+    "maxMB": 200
+  }
+]

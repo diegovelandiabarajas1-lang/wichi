@@ -1,0 +1,168 @@
+/* ==========================================================================
+   Wichi — Animaciones y efectos de entrada
+   ========================================================================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.fade-in {
+  animation: fadeIn var(--transition-base) ease forwards;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.slide-up {
+  animation: slideUp var(--transition-slow) ease-out forwards;
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.scale-in {
+  animation: scaleIn var(--transition-base) ease forwards;
+}
+
+@keyframes typing {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink-caret {
+  from, to { border-color: transparent; }
+  50% { border-color: var(--wichi-blue); }
+}
+
+.typing {
+  overflow: hidden;
+  border-right: 2px solid var(--wichi-blue);
+  white-space: nowrap;
+  animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+}
+
+@keyframes countUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.counter {
+  font-variant-numeric: tabular-nums;
+  animation: countUp var(--transition-base) ease forwards;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0); }
+}
+
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(0, 255, 136, 0.6); }
+}
+
+.glow {
+  animation: glow 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.btn-shimmer {
+  background: linear-gradient(90deg, var(--wichi-blue) 25%, var(--wichi-cyan) 50%, var(--wichi-blue) 75%);
+  background-size: 200% auto;
+  animation: shimmer 3s infinite linear;
+}
+
+.stagger-child > * {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: slideUp var(--transition-slow) ease-out forwards;
+}
+
+.stagger-child > *:nth-child(1) { animation-delay: 100ms; }
+.stagger-child > *:nth-child(2) { animation-delay: 200ms; }
+.stagger-child > *:nth-child(3) { animation-delay: 300ms; }
+.stagger-child > *:nth-child(4) { animation-delay: 400ms; }
+.stagger-child > *:nth-child(5) { animation-delay: 500ms; }
+.stagger-child > *:nth-child(6) { animation-delay: 600ms; }
+
+@keyframes lift {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8px); }
+}
+
+.lift:hover {
+  animation: lift 0.3s ease-out forwards;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.rotate-icon:hover {
+  animation: rotate 2s linear infinite;
+}
+
+.page-load {
+  opacity: 0;
+  animation: fadeIn var(--transition-base) ease forwards;
+}
+
+/* Typing línea por línea */
+@keyframes typing-line-1 {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes typing-line-2 {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes typing-line-3 {
+  from { width: 0; }
+  to { width: 100%; }
+}
+
+@keyframes blink-caret-green {
+  from, to { border-color: transparent; }
+  50% { border-color: var(--wichi-green); }
+}
+
+.typing-line {
+  overflow: hidden;
+  border-right: 2px solid var(--wichi-green);
+  white-space: nowrap;
+  display: inline-block;
+  animation: blink-caret-green 0.75s step-end infinite;
+}
+
+.typing-line-1 {
+  animation: typing-line-1 1.5s steps(12, end) forwards;
+}
+
+.typing-line-2 {
+  animation: typing-line-2 2s steps(22, end) forwards 1.5s;
+}
+
+.typing-line-3 {
+  animation: typing-line-3 1.5s steps(8, end) forwards 3.5s;
+}
+
+.typing-line.done {
+  border-right: none;
+}

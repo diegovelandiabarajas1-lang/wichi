@@ -1,0 +1,27 @@
+# Nodo remoto con HTTPS automático. Copia .env.ejemplo a .env, rellénalo y ejecuta: docker compose up -d --build
+services:
+  wichinion:
+    build:
+      context: ../..
+      dockerfile: ejemplos/vps/Dockerfile
+    restart: unless-stopped
+    environment:
+      MOTOR_PASSWORD: ${MOTOR_PASSWORD:?define MOTOR_PASSWORD en .env}
+      NVIDIA_API_KEY: ${NVIDIA_API_KEY:?define NVIDIA_API_KEY en .env}
+      MOTOR_TRUST_PROXY: "1"
+    volumes:
+      - datos:/data
+      - trabajo:/workspace
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMINIO:?define DOMINIO en .env} --to wichinion:4097
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+volumes:
+  datos:
+  trabajo:
+  caddy:

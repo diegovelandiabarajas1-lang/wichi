@@ -1,0 +1,123 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Wichi.VisualDemo.Views.SettingsView">
+
+    <Grid Margin="32,24,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,24">
+            <TextBlock Classes="title" Text="Ajustes" />
+            <TextBlock Classes="subtitle" Text="Configura tu experiencia de Wichi. Solo visual — sin cambios reales." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="24">
+                
+                <!-- Apariencia -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="section-title" Text="Apariencia" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,8,0,0">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Tamaño de interfaz" FontSize="12.5" Foreground="#E6E8EB" />
+                                <TextBlock Text="Escala de la UI" FontSize="11" Foreground="#9AA0A6" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10" Grid.Column="1" HorizontalAlignment="Right">
+                                <Button Classes="tonal" Content="90 %" Width="70" />
+                                <Button Classes="primary" Content="100 %" Width="70" />
+                                <Button Classes="tonal" Content="125 %" Width="70" />
+                                <Button Classes="tonal" Content="150 %" Width="70" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,12,0,0">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Tema" FontSize="12.5" Foreground="#E6E8EB" />
+                                <TextBlock Text="Oscuro / Claro / Sistema" FontSize="11" Foreground="#9AA0A6" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="10" Grid.Column="1" HorizontalAlignment="Right">
+                                <Button Classes="primary" Content="Oscuro" Width="80" />
+                                <Button Classes="tonal" Content="Claro" Width="80" />
+                                <Button Classes="tonal" Content="Sistema" Width="80" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Notificaciones -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="section-title" Text="Notificaciones" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Avisos de escritorio" FontSize="12.5" Foreground="#E6E8EB" />
+                                <TextBlock Text="Recibir notificaciones cuando el agente termine o pida permiso" FontSize="11" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="True" Grid.Column="1" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,12,0,0">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Sonidos" FontSize="12.5" Foreground="#E6E8EB" />
+                                <TextBlock Text="Reproducir sonido al recibir mensajes" FontSize="11" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="False" Grid.Column="1" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Seguridad -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="section-title" Text="Seguridad" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Bloqueo automático" FontSize="12.5" Foreground="#E6E8EB" />
+                                <TextBlock Text="Bloquear Wichi tras X minutos de inactividad" FontSize="11" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="False" Grid.Column="1" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20" Margin="0,12,0,0">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Autenticación biométrica" FontSize="12.5" Foreground="#E6E8EB" />
+                                <TextBlock Text="Usar huella dactilar o Face ID para desbloquear" FontSize="11" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="True" Grid.Column="1" HorizontalAlignment="Right" />
+                        </Grid>
+                        <Button Classes="primary" Content="Cambiar contraseña" HorizontalAlignment="Left" Margin="0,12,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Datos -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="section-title" Text="Datos y almacenamiento" />
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Copia de seguridad local" FontSize="12.5" Foreground="#E6E8EB" />
+                                <TextBlock Text="Guardar copias de conversaciones en este equipo" FontSize="11" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="True" Grid.Column="1" HorizontalAlignment="Right" />
+                        </Grid>
+                        <StackPanel Spacing="8" Margin="0,8,0,0">
+                            <Button Classes="tonal" Content="Exportar mis datos" HorizontalAlignment="Left" />
+                            <Button Classes="tonal" Content="Borrar todos los datos locales" HorizontalAlignment="Left" Margin="0,8,0,0" Foreground="#F28B82" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Sobre -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="12">
+                        <TextBlock Classes="section-title" Text="Acerca de Wichi" />
+                        <TextBlock Text="Versión 0.5.80 (Demo Visual)" FontSize="13" Foreground="#E6E8EB" Margin="0,4,0,16" />
+                        <Button Classes="tonal" Content="Ver en GitHub" HorizontalAlignment="Left" />
+                        <Button Classes="tonal" Content="Notas de la versión" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

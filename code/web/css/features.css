@@ -1,0 +1,89 @@
+/* ==========================================================================
+   Wichi — Estilos de Funcionalidades
+   ========================================================================== */
+
+.feature-detail {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--space-12);
+  align-items: start;
+  margin-bottom: var(--space-16);
+}
+
+@media (max-width: 768px) {
+  .feature-detail {
+    grid-template-columns: 1fr;
+  }
+}
+
+.feature-visual {
+  height: 400px;
+  border-radius: var(--radius-xl);
+  background: var(--bg-surface-high);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-visual .feature-icon {
+  position: relative;
+  font-size: var(--text-6xl);
+  filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.3));
+}
+
+.feature-content h3 {
+  font-size: var(--text-4xl);
+  margin-bottom: var(--space-4);
+}
+
+.feature-content p {
+  font-size: var(--text-lg);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-6);
+}
+
+.feature-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.feature-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.feature-list li::before {
+  content: "▸";
+  color: var(--wichi-blue);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.feature-highlight {
+  background: rgba(0, 255, 136, 0.05);
+  border-left: 4px solid var(--wichi-blue);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  margin-top: var(--space-8);
+}
+
+.feature-highlight h4 {
+  font-size: var(--text-xl);
+  color: var(--wichi-blue);
+  margin-bottom: var(--space-3);
+}
+
+.feature-highlight p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}

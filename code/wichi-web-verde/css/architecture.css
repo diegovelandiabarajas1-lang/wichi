@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Wichi — Arquitectura
+   ========================================================================== */
+
+.arch-container { max-width: none; }
+.arch-container > .section-title { text-align: center; }
+.arch-steps { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.arch-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.arch-layer-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  transition: border-color var(--transition-base);
+}
+.arch-layer-card:hover { border-color: var(--green-line); }
+.arch-layer-card h3 { font-size: var(--text-2xl); color: var(--wichi-green); margin-bottom: var(--space-3); }
+.arch-layer-card p { font-size: var(--text-sm); }
+
+.arch-item-list { margin-top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-3); }
+.arch-item-list li { display: flex; align-items: center; gap: var(--space-3); font-size: var(--text-sm); color: var(--text-primary); }
+.arch-item-list .layer-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  font-size: 1.1rem;
+  background: var(--green-tint);
+  border-radius: var(--radius-sm);
+}
+
+/* La flecha enlaza capas: → en escritorio, ↓ en móvil */
+.arch-arrow { align-self: center; font-size: var(--text-3xl); color: var(--wichi-green); line-height: 1; transform: rotate(-90deg); }
+
+.arch-flow {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: clamp(1.5rem, 5vw, 3rem) var(--gutter);
+  text-align: center;
+  margin-top: var(--space-12);
+}
+.arch-flow h3 { font-size: var(--text-3xl); }
+.arch-flow > p { margin-inline: auto; }
+
+.flow-badge {
+  display: inline-block;
+  padding: var(--space-3) var(--space-6);
+  background: var(--wichi-green);
+  color: var(--on-green);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: var(--text-base);
+  box-shadow: var(--shadow-glow);
+  max-width: 100%;
+}
+.arch-flow .arch-port:first-of-type { margin-top: 0; }
+.flow-steps { margin: var(--space-8) auto 0; max-width: 640px; text-align: left; }
+
+.arch-port {
+  background: var(--bg-surface-high);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--wichi-green);
+  border-radius: var(--radius-md);
+  padding: var(--space-4) var(--space-5);
+  margin-bottom: var(--space-3);
+  text-align: left;
+}
+.arch-port h4 { font-size: var(--text-base); color: var(--wichi-mint); margin-bottom: var(--space-1); }
+.arch-port p { font-size: var(--text-sm); margin: 0; }
+
+.page-block { margin-block: var(--space-12); }
+.page-block h3 { font-size: var(--text-3xl); margin-bottom: var(--space-6); }
+
+@media (max-width: 768px) {
+  .arch-step { grid-template-columns: 1fr; gap: var(--space-3); }
+  .arch-arrow { transform: none; justify-self: center; }
+}

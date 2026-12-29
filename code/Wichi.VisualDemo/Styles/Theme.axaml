@@ -1,0 +1,99 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Styles.Resources>
+        <!-- Colores de marca -->
+        <SolidColorBrush x:Key="BrandPrimary" Color="#00FF88" />
+        <SolidColorBrush x:Key="BrandSecondary" Color="#00D4FF" />
+        <SolidColorBrush x:Key="BrandSurface" Color="#0B0C0F" />
+        <SolidColorBrush x:Key="BrandSurfaceHigh" Color="#1F2329" />
+        <SolidColorBrush x:Key="BrandText" Color="#E6E8EB" />
+        <SolidColorBrush x:Key="BrandMuted" Color="#9AA0A6" />
+    </Styles.Resources>
+
+    <!-- Fondo de ventana -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource BrandSurface}" />
+    </Style>
+
+    <!-- Tarjetas -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource BrandSurfaceHigh}" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BorderBrush" Value="#2A2F36" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- Botón primario -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{DynamicResource BrandPrimary}" />
+        <Setter Property="Foreground" Value="#06210D" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#00E67A" />
+    </Style>
+
+    <!-- Botón tonal -->
+    <Style Selector="Button.tonal">
+        <Setter Property="Background" Value="#2A2F36" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandText}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.tonal:pointerover">
+        <Setter Property="Background" Value="#3A3F46" />
+    </Style>
+
+    <!-- Botón texto -->
+    <Style Selector="Button.text">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandSecondary}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,8" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+
+    <!-- Sidebar items -->
+    <Style Selector="Button.sidebar-item">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandMuted}" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="14,12" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.sidebar-item:pointerover">
+        <Setter Property="Background" Value="#2A2F36" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandText}" />
+    </Style>
+    <Style Selector="Button.sidebar-item.active">
+        <Setter Property="Background" Value="#2A2F36" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BrandPrimary}" />
+        <Setter Property="BorderThickness" Value="0,0,2,0" />
+    </Style>
+
+    <!-- Texto -->
+    <Style Selector="TextBlock.title">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandText}" />
+    </Style>
+    <Style Selector="TextBlock.subtitle">
+        <Setter Property="FontSize" Value="13.5" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandMuted}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.section-title">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource BrandText}" />
+    </Style>
+</Styles>

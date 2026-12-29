@@ -1,0 +1,23 @@
+{
+  "name": "wichi-cli",
+  "version": "1.2.0",
+  "description": "Wichi en la terminal (LTS): Wichinion con archivos, comandos, ALU, búsqueda web y compresión de contexto, con conector a un nodo remoto.",
+  "type": "module",
+  "bin": {
+    "wichi": "bin/wichi.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "nucleo",
+    "ejemplos",
+    "README.md",
+    "LTS.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test --test-force-exit test/cli.test.js"
+  }
+}

@@ -1,0 +1,274 @@
+{
+  "name": "wichi",
+  "displayName": "Wichi",
+  "description": "Wichi, Tu Ecosistema de AI Favorito",
+  "version": "0.3.4",
+  "publisher": "diegovelandia",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "icon": "media/icon.png",
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "wichi",
+          "title": "Wichi",
+          "icon": "media/wichi.svg"
+        }
+      ]
+    },
+    "views": {
+      "wichi": [
+        {
+          "type": "webview",
+          "id": "wichi.chat",
+          "name": "Chat"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "wichi.focus",
+        "title": "Wichi: Abrir el chat"
+      },
+      {
+        "command": "wichi.newChat",
+        "title": "Wichi: Nueva conversación",
+        "icon": "$(add)"
+      },
+      {
+        "command": "wichi.history",
+        "title": "Wichi: Historial de conversaciones",
+        "icon": "$(history)"
+      },
+      {
+        "command": "wichi.selectServer",
+        "title": "Wichi: Cambiar de servidor (Docker local / Cowork)",
+        "icon": "$(server)"
+      },
+      {
+        "command": "wichi.addServer",
+        "title": "Wichi: Agregar servidor"
+      },
+      {
+        "command": "wichi.removeServer",
+        "title": "Wichi: Olvidar un servidor"
+      },
+      {
+        "command": "wichi.wake",
+        "title": "Wichi: Encender el servidor Cowork"
+      },
+      {
+        "command": "wichi.setKey",
+        "title": "Wichi: Guardar mi clave de NVIDIA en el servidor"
+      },
+      {
+        "command": "wichi.askSelection",
+        "title": "Wichi: Preguntar sobre la selección"
+      },
+      {
+        "command": "wichi.explain",
+        "title": "Wichi: Explicar la selección"
+      },
+      {
+        "command": "wichi.fix",
+        "title": "Wichi: Arreglar la selección"
+      },
+      {
+        "command": "wichi.tests",
+        "title": "Wichi: Crear pruebas para la selección"
+      },
+      {
+        "command": "wichi.document",
+        "title": "Wichi: Documentar la selección"
+      },
+      {
+        "command": "wichi.uploadFile",
+        "title": "Wichi: Subir un archivo al servidor"
+      },
+      {
+        "command": "wichi.agentFiles",
+        "title": "Wichi: Archivos que dejó el agente"
+      },
+      {
+        "command": "wichi.connectors",
+        "title": "Wichi: Conectores (MCP)"
+      },
+      {
+        "command": "wichi.usage",
+        "title": "Wichi: Consumo de tokens (semana, mes y año)",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "wichi.copyChat",
+        "title": "Wichi: Copiar una conversación a otro servidor (local ⇄ Cowork)"
+      },
+      {
+        "command": "wichi.agent",
+        "title": "Wichi: Cambiar de agente"
+      },
+      {
+        "command": "wichi.mode",
+        "title": "Wichi: Cambiar el modo (Plan, Build o Auto)"
+      },
+      {
+        "command": "wichi.team",
+        "title": "Wichi: Modo Equipo (orquestador con hasta 5 agentes)"
+      },
+      {
+        "command": "wichi.profile",
+        "title": "Wichi: Mi perfil (nombre de voz, personalidad, agente)"
+      },
+      {
+        "command": "wichi.novedades",
+        "title": "Wichi: Ver todas las novedades"
+      },
+      {
+        "command": "wichi.slack",
+        "title": "Wichi: Slack (configurar / enviar / leer)"
+      },
+      {
+        "command": "wichi.discord",
+        "title": "Wichi: Discord (configurar / enviar / leer)"
+      },
+      {
+        "command": "wichi.actualizar",
+        "title": "Wichi: Buscar actualización de la extensión",
+        "icon": "$(sync)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "wichi.newChat",
+          "when": "view == wichi.chat",
+          "group": "navigation@1"
+        },
+        {
+          "command": "wichi.history",
+          "when": "view == wichi.chat",
+          "group": "navigation@2"
+        },
+        {
+          "command": "wichi.selectServer",
+          "when": "view == wichi.chat",
+          "group": "navigation@3"
+        },
+        {
+          "command": "wichi.usage",
+          "when": "view == wichi.chat",
+          "group": "navigation@4"
+        }
+      ],
+      "editor/context": [
+        {
+          "submenu": "wichi.submenu",
+          "when": "editorHasSelection",
+          "group": "navigation@9"
+        }
+      ],
+      "wichi.submenu": [
+        {
+          "command": "wichi.askSelection",
+          "group": "1@1"
+        },
+        {
+          "command": "wichi.explain",
+          "group": "1@2"
+        },
+        {
+          "command": "wichi.fix",
+          "group": "1@3"
+        },
+        {
+          "command": "wichi.tests",
+          "group": "1@4"
+        },
+        {
+          "command": "wichi.document",
+          "group": "1@5"
+        }
+      ]
+    },
+    "submenus": [
+      {
+        "id": "wichi.submenu",
+        "label": "Wichi"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "wichi.askSelection",
+        "key": "ctrl+alt+w",
+        "mac": "cmd+alt+w",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "wichi.focus",
+        "key": "ctrl+alt+i",
+        "mac": "cmd+alt+i"
+      }
+    ],
+    "configuration": {
+      "title": "Wichi",
+      "properties": {
+        "wichi.localUrl": {
+          "type": "string",
+          "default": "http://localhost:4097",
+          "description": "Dirección del servidor Wichinion que corre en tu Docker local."
+        },
+        "wichi.localPasswordFile": {
+          "type": "string",
+          "default": "D:/ProyectNona/OpenCode/docker/opencode-password.txt",
+          "description": "Archivo con la contraseña del Docker local (se lee cuando conectas; no se copia a ningún lado)."
+        },
+        "wichi.pathMappings": {
+          "type": "array",
+          "default": [
+            {
+              "local": "D:/ProyectNona/Proyectos",
+              "remote": "/workspace/proyectos"
+            },
+            {
+              "local": "D:/ProyectNona/OpenCode",
+              "remote": "/workspace"
+            },
+            {
+              "local": "D:/ProyectosJS",
+              "remote": "/proyectosjs"
+            }
+          ],
+          "description": "Cómo ve el Docker local tus carpetas (ruta en el PC → ruta dentro del contenedor). Así el agente trabaja sobre el proyecto que tienes abierto."
+        },
+        "wichi.attachActiveFile": {
+          "type": "boolean",
+          "default": true,
+          "description": "Incluir por defecto el archivo abierto (hasta 60 KB) como contexto de cada mensaje."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "node test/smoke.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "typescript": "^5.5.0"
+  }
+}

@@ -1,0 +1,18 @@
+Crea una carpeta `pruebas/simulador-rondas/` con tres archivos:
+
+1. `unidades.json`: 4 unidades con estos datos exactos:
+   * `Kael`: vida `120`, ataque `28`, defensa `10`
+   * `Nyx`: vida `95`, ataque `34`, defensa `6`
+   * `Bram`: vida `150`, ataque `22`, defensa `14`
+   * `Lyra`: vida `105`, ataque `30`, defensa `8`
+2. `simulador.js`: un script en Node.js que lea `unidades.json` y simule exactamente 8 rondas por turnos en orden (`Kael`, `Nyx`, `Bram`, `Lyra`). En cada turno, la unidad activa ataca a la unidad enemiga con mayor vida restante en ese momento (si hay empate, la primera en el orden de `unidades.json`). Si una unidad llega a `0` de vida, queda fuera de combate y no ataca ni recibe daño extra.
+   * Regla de daño por golpe: `daño = max(5, ataque - defensa / 2)`.
+   * Cada 3 rondas (ronda 3 y ronda 6), el daño de cada golpe se multiplica por `1.25` antes de aplicar al objetivo.
+   * El script debe imprimir al final el log de rondas y los totales calculados por el script.
+3. `reporte.txt`: un informe final donde NO calcules los totales de cabeza; usa las herramientas de cálculo exacto (ALU) para verificar y escribir:
+   * daño total infligido en toda la simulación
+   * vida total restante sumando las 4 unidades al final
+   * promedio de daño por ronda (a 4 decimales)
+   * diferencia entre el daño total infligido y la vida total inicial (`120 + 95 + 150 + 105`)
+
+Ejecuta `simulador.js`, revisa que los números del script y los de la ALU coincidan, y dime qué archivos creaste y cuáles son los resultados exactos.

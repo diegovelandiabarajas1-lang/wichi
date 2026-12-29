@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Wichi — Reset y estilos base
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: var(--space-4);
+  text-wrap: balance;
+}
+h1 { font-size: var(--text-5xl); }
+h2 { font-size: var(--text-4xl); }
+h3 { font-size: var(--text-3xl); }
+h4 { font-size: var(--text-2xl); }
+
+p { margin-bottom: var(--space-4); color: var(--text-secondary); max-width: 70ch; }
+
+a { color: var(--wichi-mint); text-decoration: none; transition: color var(--transition-fast); }
+a:hover { color: var(--wichi-green); }
+
+ul, ol { list-style: none; }
+img, svg { max-width: 100%; display: block; }
+
+button, input, textarea, select { font: inherit; }
+button { background: none; border: none; cursor: pointer; color: inherit; }
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--bg-surface-high);
+  color: var(--wichi-mint);
+  padding: 0.15em 0.45em;
+  border-radius: 6px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--wichi-mint);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection { background: var(--wichi-green); color: var(--on-green); }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--bg-surface-top); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-subtle); }
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--space-4);
+  background: var(--wichi-green);
+  color: var(--on-green);
+  font-weight: 700;
+  padding: var(--space-3) var(--space-4);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  z-index: var(--z-toast);
+  transition: top 0.2s;
+}
+.skip-link:focus { top: 0; color: var(--on-green); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

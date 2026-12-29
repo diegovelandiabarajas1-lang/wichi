@@ -1,0 +1,35 @@
+/* ==========================================================================
+   Wichi — Estilos específicos de Inicio
+   ========================================================================== */
+
+.hero {
+  min-height: 100vh;
+  padding-top: 80px;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+}
+
+.hero-actions {
+  gap: var(--space-4);
+}
+
+.cta-section {
+  background: linear-gradient(135deg, var(--bg-surface-high), var(--bg-surface));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  padding: var(--space-12);
+  text-align: center;
+  margin: var(--space-16) 0;
+}
+
+.cta-section h3 {
+  font-size: var(--text-3xl);
+  margin-bottom: var(--space-4);
+}
+
+.cta-section p {
+  color: var(--text-secondary);
+  margin-bottom: var(--space-8);
+}

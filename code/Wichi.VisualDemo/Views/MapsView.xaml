@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Wichi.VisualDemo.Views.MapsView">
+
+    <Grid Margin="32,24,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,24">
+            <TextBlock Classes="title" Text="Google Maps" />
+            <TextBlock Classes="subtitle" Text="Integración con Google Maps para ubicaciones y rutas. Solo demostración visual." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="24">
+                <Border Classes="card" Padding="24">
+                    <StackPanel Spacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Ellipse Width="12" Height="12" Fill="#F28B82" />
+                            <TextBlock Text="No configurado" FontSize="14.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                        </StackPanel>
+                        <TextBlock Text="Se requiere una API Key de Google Cloud Console con Maps y Places activadas." FontSize="13" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,16,0,0">
+                            <TextBox Watermark="AIza…" Background="#171A1F" Foreground="#E6E8EB" BorderBrush="#2A2F36" CornerRadius="12" Padding="14,12" FontSize="13.5" PasswordChar="•" Width="300" HorizontalAlignment="Left" />
+                            <Button Classes="primary" Content="Guardar API Key" />
+                        </StackPanel>
+                        <Border Margin="0,16,0,0" Padding="12" Background="#1F2329" CornerRadius="10">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="¿Qué puedes hacer?" FontSize="12" FontWeight="SemiBold" Foreground="#00D4FF" />
+                                <TextBlock Text="• Consultar ubicaciones y direcciones" FontSize="11.5" Foreground="#9AA0A6" />
+                                <TextBlock Text="• Trazar rutas entre puntos" FontSize="11.5" Foreground="#9AA0A6" />
+                                <TextBlock Text="• Obtener información de negocios cercanos" FontSize="11.5" Foreground="#9AA0A6" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

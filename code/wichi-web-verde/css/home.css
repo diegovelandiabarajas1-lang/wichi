@@ -1,0 +1,21 @@
+/* ==========================================================================
+   Wichi — Estilos específicos de Inicio
+   ========================================================================== */
+
+.download-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.download-blob {
+  position: absolute;
+  top: 0;
+  right: -15%;
+  width: min(700px, 100vw);
+  height: min(700px, 100vw);
+  background: radial-gradient(circle, rgba(62, 224, 143, 0.12) 0%, transparent 70%);
+}
+.preview-section > .container { position: relative; z-index: 1; }
+.download-header { text-align: center; margin-bottom: clamp(2rem, 6vw, 3rem); }
+.download-header h2 { font-size: var(--text-5xl); }
+.download-header p { margin-inline: auto; }
+.download-card { max-width: 1100px; margin: 0 auto; }
+
+/* Secciones alternas para dar ritmo vertical */
+.download.preview-section { background: var(--bg-side); border-block: 1px solid var(--border-subtle); }

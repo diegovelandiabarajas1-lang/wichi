@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#06130D">
+  <link rel="icon" type="image/png" href="assets/logo-wichi-128.png">
+  <script>document.documentElement.classList.add("js")</script>
+  <title>Wichi — Ecosistema de IA Personal Autónomo</title>
+  <meta name="description" content="Wichi es tu asistente de IA personal autónomo. Conecta tu PC, móvil y VS Code a un servidor propio de agente. Descarga gratuita para Windows, macOS, Android y VS Code.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/home.css">
+  <script defer src="js/main.js"></script>
+  <script defer src="js/animations.js"></script>
+</head>
+<body>
+
+  <a href="#contenido" class="skip-link">Saltar al contenido</a>
+
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <img src="assets/logo-wichi-128.png" alt="Wichi" class="logo-mark" width="36" height="36">
+        <span>Wichi</span>
+      </div>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#inicio">Inicio</a></li>
+        <li><a href="funcionalidades.html">Funcionalidades</a></li>
+        <li><a href="descarga.html">Descarga</a></li>
+        <li><a href="arquitectura.html">Arquitectura</a></li>
+        <li><a href="contacto.html">Contacto</a></li>
+      </ul>
+      <a href="descarga.html" class="nav-btn">Descargar</a>
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <section class="hero" id="inicio">
+    <div class="hero-bg">
+      <div class="mesh-blob blob-1"></div>
+      <div class="mesh-blob blob-2"></div>
+      <div class="mesh-blob blob-3"></div>
+    </div>
+    <div class="hero-content reveal reveal-delay-1">
+      <div class="hero-badge">
+        Ecosistema de IA Autónomo
+      </div>
+      <h1 class="hero-title">
+        <span class="typing-line typing-line-1">Wichi</span>
+        <br>
+        <span class="typing-line typing-line-2 gradient-text">Tu asistente de IA</span>
+        <br>
+        <span class="typing-line typing-line-3 gradient-text">Personal</span>
+      </h1>
+      <p class="hero-subtitle reveal reveal-delay-2">
+        Conecta tu PC, móvil y VS Code a un servidor propio de agente.<br>
+        Funciona en local (Docker o sin Docker) o en tu propio servidor en la nube (VPS o Cowork).
+      </p>
+      <div class="hero-actions reveal reveal-delay-3">
+        <a href="descarga.html" class="btn btn-primary btn-shimmer">Descargar Wichi</a>
+        <a href="funcionalidades.html" class="btn btn-secondary">Ver funcionalidades</a>
+      </div>
+      <div class="hero-stats reveal reveal-delay-4">
+        <div class="stat">
+          <span class="stat-number counter" data-target="3">0</span>
+          <span class="stat-label">Plataformas</span>
+        </div>
+        <div class="divider-line"></div>
+        <div class="stat">
+          <span class="stat-number counter" data-target="8">0</span>
+          <span class="stat-label">Integraciones</span>
+        </div>
+        <div class="divider-line"></div>
+        <div class="stat">
+          <span class="stat-number counter" data-target="100">0</span>
+          <span class="stat-label">% Local</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll reveal reveal-delay-5">
+      <span>Desplázate para explorar</span>
+      <svg class="scroll-arrow" viewBox="0 0 24 24"><path d="M7 11l5 5 5-5M12 18V6"/></svg>
+    </div>
+  </section>
+
+  <main id="contenido">
+
+    <section class="features preview-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Qué puede hacer Wichi</h2>
+          <p>Todo lo que tu asistente puede hacer por ti, sin que pagues por plataformas externas.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card reveal reveal-delay-1">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg></div>
+            <h3>Chat en tiempo real</h3>
+            <p>Conversa con tu agente usando razonamiento y herramientas plegables, Markdown, tablas y bloques de código.</p>
+          </div>
+          <div class="feature-card reveal reveal-delay-2">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+            <h3>Escritorio virtual</h3>
+            <p>VM Linux aislada con Firefox que el agente controla mirando capturas, ideal para tareas autónomas.</p>
+          </div>
+          <div class="feature-card reveal reveal-delay-3">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg></div>
+            <h3>Puente de Chrome</h3>
+            <p>El agente abre pestañas, hace clic, escribe formularios y navega de forma autónoma en tu navegador.</p>
+          </div>
+          <div class="feature-card reveal reveal-delay-4">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div>
+            <h3>App Móvil</h3>
+            <p>Chatea con Wichi desde Android, adjunta archivos, recibe notificaciones y escanea QR para conectar servidores.</p>
+          </div>
+          <div class="feature-card reveal reveal-delay-5">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"/></svg></div>
+            <h3>Conectores MCP</h3>
+            <p>Agrega apps con API a tu servidor. Slack, Discord, WhatsApp, Kaggle, Google Maps, Copilot y más.</p>
+          </div>
+          <div class="feature-card reveal reveal-delay-6">
+            <div class="feature-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+            <h3>Sin costo de plataforma</h3>
+            <p>Integraciones gratuitas, claves cifradas en tu servidor y permiso temporal de 25 minutos por acción.</p>
+          </div>
+        </div>
+        <div class="center mt-8">
+          <a href="funcionalidades.html" class="btn btn-primary">Explorar todas las funciones →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="download preview-section">
+      <div class="download-bg">
+        <div class="download-blob"></div>
+      </div>
+      <div class="container">
+        <div class="download-card">
+          <div class="download-header reveal">
+            <h2>Descarga Wichi</h2>
+            <p>Elige tu plataforma y comienza en minutos.</p>
+          </div>
+          <div class="platform-grid">
+            <div class="platform-card reveal reveal-delay-1" data-platform="windows">
+              <div class="platform-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg></div>
+              <h3>Windows x64</h3>
+              <p>C# + Avalonia. Incluye .NET 8 portátil. Abre Wichi.cmd y listo.</p>
+              <div class="platform-details">
+                <span>Aprox. 41 MB</span>
+                <span>Sin instalación</span>
+              </div>
+              <button class="btn dl-btn btn-primary" onclick="simulateDownload('windows')">Descargar Windows</button>
+            </div>
+            <div class="platform-card reveal reveal-delay-2" data-platform="macos">
+              <div class="platform-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></svg></div>
+              <h3>macOS</h3>
+              <p>Wichi-macOS.app con MLX y Wichinion para Apple Silicon. Sin Docker Desktop.</p>
+              <div class="platform-details">
+                <span>Apple Silicon</span>
+                <span>Modelo local</span>
+              </div>
+              <button class="btn dl-btn btn-primary" onclick="simulateDownload('macos')">Descargar macOS</button>
+            </div>
+            <div class="platform-card reveal reveal-delay-3" data-platform="android">
+              <div class="platform-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17v-6a6 6 0 0 1 12 0v6H6zM9 5L7.5 2.5M15 5l1.5-2.5M10 11h.01M14 11h.01"/></svg></div>
+              <h3>Android</h3>
+              <p>AI-Mobile.apk. Chatea con tu servidor desde tu teléfono Android.</p>
+              <div class="platform-details">
+                <span>Android 16</span>
+                <span>API 36</span>
+              </div>
+              <button class="btn dl-btn btn-primary" onclick="simulateDownload('android')">Descargar APK</button>
+            </div>
+            <div class="platform-card reveal reveal-delay-4" data-platform="vscode">
+              <div class="platform-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></div>
+              <h3>VS Code</h3>
+              <p>Extensión de Wichi para chatear desde tu IDE con Docker local o Cowork.</p>
+              <div class="platform-details">
+                <span>TypeScript</span>
+                <span>Extension .vsix</span>
+              </div>
+              <button class="btn dl-btn btn-primary" onclick="simulateDownload('vscode')">Instalar en VS Code</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="architecture preview-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2>Arquitectura del ecosistema</h2>
+          <p>Tres capas que se comunican con el mismo protocolo.</p>
+        </div>
+        <div class="arch-diagram">
+          <div class="arch-layer clients reveal">
+            <h3>Clientes</h3>
+            <div class="arch-item active">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+              <span>Wichi para PC</span>
+            </div>
+            <div class="arch-item">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
+              <span>App Android</span>
+            </div>
+            <div class="arch-item">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></span>
+              <span>VS Code</span>
+            </div>
+          </div>
+          <div class="arrow reveal reveal-delay-1">↓</div>
+          <div class="arch-layer server reveal reveal-delay-2">
+            <h3>Servidor</h3>
+            <div class="arch-item active">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7l9-5z"/></svg></span>
+              <span>Wichinion (Node.js)</span>
+            </div>
+            <div class="arch-item">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span>
+              <span>VPS Propio o Cowork</span>
+            </div>
+          </div>
+          <div class="arrow reveal reveal-delay-3">↓</div>
+          <div class="arch-layer services reveal reveal-delay-4">
+            <h3>Servicios de apoyo</h3>
+            <div class="arch-item">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg></span>
+              <span>Pasarela NIM</span>
+            </div>
+            <div class="arch-item">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01"/></svg></span>
+              <span>Puente de Chrome</span>
+            </div>
+            <div class="arch-item">
+              <span class="layer-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>
+              <span>Escritorio Virtual</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-section reveal reveal-delay-1">
+      <h3>¿Listo para empezar?</h3>
+      <p>Descarga Wichi para tu plataforma y conecta tu primer servidor en menos de 5 minutos.</p>
+      <a href="descarga.html" class="btn btn-primary btn-shimmer">Ir a Descargas →</a>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content reveal">
+        <div class="footer-logo">
+          <img src="assets/logo-wichi-128.png" alt="Wichi" class="logo-mark" width="36" height="36">
+          <span>Wichi</span>
+        </div>
+        <p class="footer-text">Ecosistema de IA personal autónomo. Código abierto y gratuito.</p>
+        <div class="footer-links">
+          <a href="https://github.com/diegovelandiabarajas1-lang/wichi" target="_blank" rel="noopener">GitHub</a>
+          <a href="#">Documentación</a>
+          <a href="https://github.com/diegovelandiabarajas1-lang/wichi/releases" target="_blank" rel="noopener">Releases</a>
+        </div>
+      </div>
+      <div class="footer-divider"></div>
+      <p class="footer-copy reveal">© 2026 Wichi Ecosystem.</p>
+    </div>
+  </footer>
+
+  <script defer src="js/download.js"></script>
+</body>
+</html>

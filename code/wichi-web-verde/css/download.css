@@ -1,0 +1,93 @@
+/* ==========================================================================
+   Wichi — Descarga
+   ========================================================================== */
+
+.download-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.download-blob {
+  position: absolute;
+  top: 0;
+  right: -15%;
+  width: min(700px, 100vw);
+  height: min(700px, 100vw);
+  background: radial-gradient(circle, rgba(62, 224, 143, 0.12) 0%, transparent 70%);
+}
+.download.preview-section { padding-top: 0; }
+.download.preview-section > .container { position: relative; }
+
+.download-card { max-width: 1100px; margin: 0 auto; }
+.download-card .page-block { width: auto; margin-inline: 0; margin-block: var(--space-12) 0; }
+.download-header { text-align: center; margin-bottom: clamp(2rem, 6vw, 3rem); }
+.download-header h2 { font-size: var(--text-5xl); }
+.download-header p { margin-inline: auto; }
+.platform-grid { margin-bottom: var(--space-8); }
+.download-actions { display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap; }
+
+.comparison-table { width: 100%; min-width: 560px; border-collapse: collapse; }
+.comparison-table th, .comparison-table td { padding: var(--space-4); text-align: left; border-bottom: 1px solid var(--border-subtle); }
+.comparison-table tbody tr:last-child td { border-bottom: none; }
+.comparison-table th {
+  background: var(--bg-surface-high);
+  color: var(--wichi-mint);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  position: sticky;
+  top: 0;
+}
+.comparison-table td { color: var(--text-secondary); font-size: var(--text-sm); }
+.comparison-table td:first-child { color: var(--text-primary); font-weight: 600; }
+.comparison-table tbody tr:hover { background: var(--green-tint); }
+.status-yes { color: var(--wichi-green) !important; font-weight: 700; }
+.status-no { color: var(--text-muted) !important; }
+
+.checklist { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--space-4); margin-top: var(--space-6); counter-reset: paso; }
+.checklist li {
+  counter-increment: paso;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  background: var(--bg-surface);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+}
+/* Aquí sí es una secuencia real de pasos, por eso se numera */
+.checklist li::before {
+  content: counter(paso);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--wichi-green);
+  color: var(--on-green);
+  font-weight: 800;
+  font-size: var(--text-xs);
+}
+
+/* Aviso emergente de descarga */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-6);
+  transform: translate(-50%, 24px);
+  width: min(92vw, 460px);
+  padding: var(--space-4) var(--space-5);
+  background: var(--bg-surface-top);
+  border: 1px solid var(--wichi-green);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  opacity: 0;
+  pointer-events: none;
+  z-index: var(--z-toast);
+  transition: opacity 0.3s, transform 0.3s;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 768px) {
+  .comparison-table th, .comparison-table td { padding: var(--space-3); }
+}

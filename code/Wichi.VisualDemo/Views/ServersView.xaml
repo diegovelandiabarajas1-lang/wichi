@@ -1,0 +1,77 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Wichi.VisualDemo.Views.ServersView">
+
+    <Grid Margin="32,24,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,24">
+            <TextBlock Classes="title" Text="Servidores" />
+            <TextBlock Classes="subtitle" Text="Gestiona tus servidores Wichi locales y en la nube. Datos de demostración." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+                
+                <!-- Servidor conectado -->
+                <Border Classes="card" Padding="16">
+                    <Grid ColumnDefinitions="44,*,Auto,Auto" ColumnSpacing="12">
+                        <Ellipse Width="36" Height="36" Fill="#00FF88" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="Cowork (Render)" FontSize="14.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                            <TextBlock Text="https://opencode-movil.onrender.com" FontSize="11.5" Foreground="#9AA0A6" />
+                        </StackPanel>
+                        <Ellipse Width="8" Height="8" Fill="#00FF88" Grid.Column="2" VerticalAlignment="Center" />
+                        <TextBlock Text="Conectado" Grid.Column="3" FontSize="12.5" Foreground="#00FF88" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Margin="0,12,0,0" Padding="12" Background="#171A1F" CornerRadius="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Última actividad" FontSize="11" Foreground="#9AA0A6" />
+                                <TextBlock Text="Hace 2 min — Mensaje enviado" FontSize="12.5" Foreground="#E6E8EB" />
+                            </StackPanel>
+                            <Button Classes="tonal" Content="Desconectar" Grid.Column="1" Width="100" />
+                        </Grid>
+                    </Border>
+                </Border>
+
+                <!-- Servidor local -->
+                <Border Classes="card" Padding="16">
+                    <Grid ColumnDefinitions="44,*,Auto,Auto" ColumnSpacing="12">
+                        <Ellipse Width="36" Height="36" Fill="#00D4FF" />
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock Text="Mi PC (Docker Local)" FontSize="14.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                            <TextBlock Text="http://localhost:4097" FontSize="11.5" Foreground="#9AA0A6" />
+                        </StackPanel>
+                        <Ellipse Width="8" Height="8" Fill="#F28B82" Grid.Column="2" VerticalAlignment="Center" />
+                        <TextBlock Text="Desconectado" Grid.Column="3" FontSize="12.5" Foreground="#F28B82" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </Grid>
+                    <Border Margin="0,12,0,0" Padding="12" Background="#171A1F" CornerRadius="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Estado" FontSize="11" Foreground="#9AA0A6" />
+                                <TextBlock Text="El contenedor wichi-motor no está corriendo" FontSize="12.5" Foreground="#E6E8EB" />
+                            </StackPanel>
+                            <Button Classes="primary" Content="Encender" Grid.Column="1" Width="100" />
+                        </Grid>
+                    </Border>
+                </Border>
+
+                <!-- Agregar servidor -->
+                <Border Classes="card" Padding="16">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Agregar nuevo servidor" FontSize="13.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                            <TextBlock Text="Conecta a un servidor Wichi existente o crea uno en Render" FontSize="11.5" Foreground="#9AA0A6" />
+                        </StackPanel>
+                        <Button Classes="primary" Content="+ Agregar" Width="100" HorizontalAlignment="Right" />
+                    </Grid>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

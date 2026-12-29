@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Wichi.VisualDemo.Views.DashboardView">
+
+    <Grid Margin="32,24,32,24" RowDefinitions="Auto,Auto,*" ColumnDefinitions="*,300">
+        
+        <!-- Encabezado -->
+        <StackPanel Grid.Row="0" Grid.ColumnSpan="2" Spacing="8" Margin="0,0,0,24">
+            <TextBlock Classes="title" Text="Panel de Control" />
+            <TextBlock Classes="subtitle" Text="Resumen del estado de tu ecosistema Wichi. Datos simulados para demostración visual." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- Tarjetas de estado -->
+        <Border Classes="card" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,0,16">
+            <Grid ColumnDefinitions="150,*,Auto" Margin="0">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Ellipse Width="12" Height="12" Fill="#00FF88" />
+                    <TextBlock Text="Sistema Operativo" FontSize="14" FontWeight="SemiBold" Foreground="#E6E8EB" VerticalAlignment="Center" />
+                </StackPanel>
+                <TextBlock Text="Todo funcionando correctamente" Grid.Column="1" Foreground="#9AA0A6" VerticalAlignment="Center" Margin="20,0,0,0" />
+                <Button Classes="primary" Content="Ver detalles" Grid.Column="2" Width="120" HorizontalAlignment="Right" Margin="20,0,0,0" />
+            </Grid>
+        </Border>
+
+        <!-- Métricas -->
+        <Grid Grid.Row="2" Grid.Column="0" ColumnDefinitions="*,*" RowDefinitions="*,*" Spacing="16" Margin="0,0,16,0">
+            <Border Classes="card" Grid.Row="0" Grid.Column="0">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Tokens esta semana" FontSize="12" Foreground="#9AA0A6" />
+                    <TextBlock Text="42,850" FontSize="28" FontWeight="Bold" Foreground="#E6E8EB" />
+                    <ProgressBar Value="65" Maximum="100" Height="6" Foreground="#00FF88" Background="#2A2F36" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card" Grid.Row="0" Grid.Column="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Conversaciones activas" FontSize="12" Foreground="#9AA0A6" />
+                    <TextBlock Text="12" FontSize="28" FontWeight="Bold" Foreground="#E6E8EB" />
+                    <ProgressBar Value="80" Maximum="100" Height="6" Foreground="#00D4FF" Background="#2A2F36" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card" Grid.Row="1" Grid.Column="0">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Archivos del agente" FontSize="12" Foreground="#9AA0A6" />
+                    <TextBlock Text="8.4 GB" FontSize="28" FontWeight="Bold" Foreground="#E6E8EB" />
+                    <ProgressBar Value="45" Maximum="100" Height="6" Foreground="#F28B82" Background="#2A2F36" />
+                </StackPanel>
+            </Border>
+            <Border Classes="card" Grid.Row="1" Grid.Column="1">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Tiempo de actividad" FontSize="12" Foreground="#9AA0A6" />
+                    <TextBlock Text="14d 6h" FontSize="28" FontWeight="Bold" Foreground="#E6E8EB" />
+                    <ProgressBar Value="92" Maximum="100" Height="6" Foreground="#00FF88" Background="#2A2F36" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- Sidebar derecho: Conexiones rápidas -->
+        <Border Grid.Row="2" Grid.Column="1" Classes="card">
+            <StackPanel Spacing="16">
+                <TextBlock Classes="section-title" Text="Conexiones rápidas" />
+                <StackPanel Spacing="10">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Text="Slack" FontSize="13" Foreground="#E6E8EB" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Column="1" IsChecked="True" HorizontalAlignment="Right" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Text="Discord" FontSize="13" Foreground="#E6E8EB" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Column="1" IsChecked="False" HorizontalAlignment="Right" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Text="Google Maps" FontSize="13" Foreground="#E6E8EB" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Column="1" IsChecked="True" HorizontalAlignment="Right" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Text="GitHub Copilot" FontSize="13" Foreground="#E6E8EB" VerticalAlignment="Center" />
+                        <ToggleSwitch Grid.Column="1" IsChecked="False" HorizontalAlignment="Right" />
+                    </Grid>
+                </StackPanel>
+
+                <Border Margin="0,16,0,0" Padding="12" Background="#2A2F36" CornerRadius="10">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Última actividad" FontSize="11" Foreground="#9AA0A6" />
+                        <TextBlock Text="Hace 2 min — Mensaje enviado a Slack" FontSize="12.5" Foreground="#E6E8EB" />
+                        <TextBlock Text="Hace 15 min — Conversación iniciada en Discord" FontSize="12.5" Foreground="#E6E8EB" Opacity="0.7" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+    </Grid>
+</UserControl>

@@ -1,0 +1,12 @@
+{
+  "name": "wichi-motor",
+  "version": "0.2.0",
+  "description": "Wichinion Motor - Wichi Local AI Agent",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

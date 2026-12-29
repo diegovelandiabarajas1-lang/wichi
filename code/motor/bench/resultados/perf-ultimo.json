@@ -1,0 +1,242 @@
+[
+ {
+  "seccion": "arranque",
+  "metrica": "Motor: de «node» a primera respuesta 200",
+  "oc": null,
+  "mo": 168.24779999999998,
+  "unidad": "ms",
+  "ganador": "—"
+ },
+ {
+  "seccion": "memoria",
+  "metrica": "RAM en reposo",
+  "oc": 191.9,
+  "mo": 58.33984375,
+  "unidad": "MB",
+  "ganador": "Motor ×3.3"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/info p50",
+  "oc": 14.509500000000116,
+  "mo": 14.070000000000618,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/info p99",
+  "oc": 27.522699999999986,
+  "mo": 21.381499999999505,
+  "unidad": "ms",
+  "ganador": "Motor ×1.3"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/session/active p50",
+  "oc": 14.216800000000148,
+  "mo": 11.655800000000454,
+  "unidad": "ms",
+  "ganador": "Motor ×1.2"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/session/active p99",
+  "oc": 25.628899999999703,
+  "mo": 18.740300000001298,
+  "unidad": "ms",
+  "ganador": "Motor ×1.4"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/session/{id} p50",
+  "oc": 15.71429999999964,
+  "mo": 13.818100000000413,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/session/{id} p99",
+  "oc": 21.41399999999885,
+  "mo": 18.97240000000238,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/session?limit=50 p50",
+  "oc": 16.50630000000092,
+  "mo": 13.445700000000215,
+  "unidad": "ms",
+  "ganador": "Motor ×1.2"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/session?limit=50 p99",
+  "oc": 30.162599999999657,
+  "mo": 18.900300000001153,
+  "unidad": "ms",
+  "ganador": "Motor ×1.6"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/model?types=chat p50",
+  "oc": 29.52969999999914,
+  "mo": 15.727600000001985,
+  "unidad": "ms",
+  "ganador": "Motor ×1.9"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/model?types=chat p99",
+  "oc": 44.85819999999876,
+  "mo": 20.215899999999237,
+  "unidad": "ms",
+  "ganador": "Motor ×2.2"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/command p50",
+  "oc": 15.701900000000023,
+  "mo": 15.100200000000768,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET /api/command p99",
+  "oc": 26.042900000000373,
+  "mo": 22.480900000002293,
+  "unidad": "ms",
+  "ganador": "Motor ×1.2"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET …/message?limit=100 p50",
+  "oc": 15.486499999999069,
+  "mo": 15.490100000002712,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "latencia",
+  "metrica": "GET …/message?limit=100 p99",
+  "oc": 23.300999999999476,
+  "mo": 20.293000000005122,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "rendimiento",
+  "metrica": "GET /api/info (16 en paralelo)",
+  "oc": 1590.358609962968,
+  "mo": 4543.932328124607,
+  "unidad": "req/s",
+  "ganador": "Motor ×2.9"
+ },
+ {
+  "seccion": "rendimiento",
+  "metrica": "GET /api/session/active (16 en paralelo)",
+  "oc": 2496.8838889066546,
+  "mo": 4845.426063159169,
+  "unidad": "req/s",
+  "ganador": "Motor ×1.9"
+ },
+ {
+  "seccion": "sesiones",
+  "metrica": "crear sesiones",
+  "oc": 65.15878381130071,
+  "mo": 68.84380613997271,
+  "unidad": "ops/s",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "sesiones",
+  "metrica": "borrar sesiones",
+  "oc": 65.31313894619174,
+  "mo": 70.8387628293432,
+  "unidad": "ops/s",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "SSE",
+  "metrica": "50 clientes conectados: tiempo hasta el último",
+  "oc": 87.63470000000234,
+  "mo": 48.152399999999034,
+  "unidad": "ms",
+  "ganador": "Motor ×1.8"
+ },
+ {
+  "seccion": "SSE",
+  "metrica": "difusión de un evento a 50 clientes (el último)",
+  "oc": 14.135399999999208,
+  "mo": 12.111400000001595,
+  "unidad": "ms",
+  "ganador": "Motor ×1.2"
+ },
+ {
+  "seccion": "conv. larga",
+  "metrica": "importar 2000 mensajes",
+  "oc": 94.34840000000258,
+  "mo": 36.87989999999991,
+  "unidad": "ms",
+  "ganador": "Motor ×2.6"
+ },
+ {
+  "seccion": "conv. larga",
+  "metrica": "página de 100 mensajes (p50)",
+  "oc": 16.13680000000022,
+  "mo": 15.547299999998359,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "conv. larga",
+  "metrica": "recorrer todo con cursores (2000 msgs)",
+  "oc": 297.6097000000009,
+  "mo": 282.75859999999375,
+  "unidad": "ms",
+  "ganador": "empate"
+ },
+ {
+  "seccion": "conv. larga",
+  "metrica": "exportar",
+  "oc": 82.27900000000227,
+  "mo": 39.53779999999824,
+  "unidad": "ms",
+  "ganador": "Motor ×2.1"
+ },
+ {
+  "seccion": "memoria",
+  "metrica": "RAM tras la carga (SSE, 2000 msgs, sesiones)",
+  "oc": 209.5,
+  "mo": 69.5625,
+  "unidad": "MB",
+  "ganador": "Motor ×3.0"
+ },
+ {
+  "seccion": "modelo real",
+  "metrica": "primer token (mediana) — mismo modelo y pasarela",
+  "oc": 615.252800000002,
+  "mo": 299.0329000000056,
+  "unidad": "ms",
+  "ganador": "Motor ×2.1"
+ },
+ {
+  "seccion": "modelo real",
+  "metrica": "respuesta completa (mediana)",
+  "oc": 939.7685000000056,
+  "mo": 604.9850000000006,
+  "unidad": "ms",
+  "ganador": "Motor ×1.6"
+ },
+ {
+  "seccion": "modelo real",
+  "metrica": "tokens de entrada por pregunta simple",
+  "oc": 19801,
+  "mo": 1435,
+  "unidad": "tokens",
+  "ganador": "Motor ×13.8"
+ }
+]

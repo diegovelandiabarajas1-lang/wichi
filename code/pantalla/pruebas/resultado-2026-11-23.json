@@ -1,0 +1,404 @@
+[
+  {
+    "id": 1,
+    "nombre": "Leer un título",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 43,
+    "pasos": 2,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "esperar"
+    ],
+    "tokens": {
+      "entrada": 11233,
+      "salida": 322
+    },
+    "respuesta": "Abri Firefox en http://host.docker.internal:7700/ y la página cargó. El título principal de la página es:\n\n**Panel de pruebas Wichi**"
+  },
+  {
+    "id": 2,
+    "nombre": "Pulsar un botón 3 veces",
+    "ok": false,
+    "detalle": "contador=0",
+    "fin": "succeeded",
+    "segundos": 263,
+    "pasos": 9,
+    "errores": 4,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic"
+    ],
+    "tokens": {
+      "entrada": 42864,
+      "salida": 851
+    },
+    "respuesta": "La página está cargada con el botón \"Contar\" visible y el valor en 0. Voy a hacer clic en el botón 3 veces.\n\nEl valor aún no se ha actualizado. Voy a hacer clic en el botón nuevamente.\n\nHubo un error en el clic. Voy a intentar hacer clic en el botón de nuevo.\n\nEl clic falló. Voy a intentar con coordenadas ligeramente ajustadas al centro del botón.\n\nEl clic funcionó (coordenadas ajustadas). El valo"
+  },
+  {
+    "id": 3,
+    "nombre": "Rellenar un formulario",
+    "ok": false,
+    "detalle": "null",
+    "fin": "succeeded",
+    "segundos": 333,
+    "pasos": 25,
+    "errores": 4,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "escribir",
+      "tecla",
+      "lote"
+    ],
+    "tokens": {
+      "entrada": 175039,
+      "salida": 2083
+    },
+    "respuesta": "La página cargó correctamente con los campos Nombre, Correo y el botón Enviar. Voy a hacer clic en el campo Nombre y escribir \"Ana Torres\".\n\nEl clic cayó en el campo Correo. Voy a hacer clic en el campo Nombre (el de arriba) para escribir allí.\n\nEl clic cayó en el campo Correo. El campo Nombre está más arriba. Voy a hacer clic en él y escribir \"Ana Torres\".\n\nEl campo Nombre está enfocado con el cu"
+  },
+  {
+    "id": 4,
+    "nombre": "Lista, casilla y guardar",
+    "ok": false,
+    "detalle": "{\"pais\":\"\"}",
+    "fin": "failed",
+    "segundos": 308,
+    "pasos": 30,
+    "errores": 1,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "tecla",
+      "escribir"
+    ],
+    "tokens": {
+      "entrada": 235537,
+      "salida": 2229
+    },
+    "respuesta": "Voy a abrir Firefox con esa URL para completar la selección de país.\n\nLa página cargó correctamente. Ahora voy a abrir el desplegable de país para elegir Colombia.\n\nEl desplegable no se abrió aún. Volveré a hacer clic en él para desplegar la lista de países.\n\nEl desplegable aún no se abrió. Voy a hacer clic directamente sobre el texto \"(elige)\" dentro del campo de selección.\n\n\nLa página muestra \"P"
+  },
+  {
+    "id": 5,
+    "nombre": "Leer una tabla",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 18,
+    "pasos": 1,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion"
+    ],
+    "tokens": {
+      "entrada": 9275,
+      "salida": 277
+    },
+    "respuesta": "El producto más caro es la **Lámpara**, a $37,90."
+  },
+  {
+    "id": 6,
+    "nombre": "Seguir enlaces",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 101,
+    "pasos": 11,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "esperar",
+      "tecla"
+    ],
+    "tokens": {
+      "entrada": 75318,
+      "salida": 868
+    },
+    "respuesta": "La página cargó correctamente. Ahora hago clic en el enlace «Siguiente».\n\nParece que la página aún no ha avanzado. Espero un momento a que cargue.\n\nEl clic anterior no avanzó la página. Volveré a hacer clic en el enlace «Siguiente», apuntando más al centro del texto.\n\n\nEl enlace todavía no responde. Voy a hacer clic directamente sobre la palabra \"Siguiente\".\n\nEl enlace no responde al clic. Voy a i"
+  },
+  {
+    "id": 7,
+    "nombre": "Leer letra pequeña (zoom)",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 27,
+    "pasos": 2,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "zoom"
+    ],
+    "tokens": {
+      "entrada": 10726,
+      "salida": 395
+    },
+    "respuesta": "Abri Firefox en http://host.docker.internal:7700/pequeno y amplié la zona con el texto pequeño. El código de verificación es:\n\n**ZX-9034**\n\n(Pantalla muestra: \"Código de verificación: ZX-9034 (no lo compartas).\")"
+  },
+  {
+    "id": 8,
+    "nombre": "Usar un buscador",
+    "ok": false,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 212,
+    "pasos": 17,
+    "errores": 2,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "tecla",
+      "escribir",
+      "esperar"
+    ],
+    "tokens": {
+      "entrada": 100551,
+      "salida": 1214
+    },
+    "respuesta": "El campo aún muestra \"pieza\". Voy a seleccionar todo y escribir \"tornillo\", luego buscar.\n\nEl clic no llegó al campo. Intentaré hacer clic en el centro del campo de texto.\n\nEl campo está enfocado. Ahora selecciono todo y escribo \"tornillo\".\n\nEl campo ahora tiene \"tornillo\". Voy a hacer clic en el botón \"Buscar\".\n\n\nLa búsqueda se está procesando (se ve un indicador de carga). Espero a que aparezcan"
+  },
+  {
+    "id": 9,
+    "nombre": "Desplazarse hasta el final",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 42,
+    "pasos": 2,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "scroll"
+    ],
+    "tokens": {
+      "entrada": 11279,
+      "salida": 327
+    },
+    "respuesta": "El código final que aparece al final del documento es **FIN-7751**."
+  },
+  {
+    "id": 10,
+    "nombre": "Arrastrar y soltar",
+    "ok": true,
+    "detalle": "{\"dentro\":true}",
+    "fin": "succeeded",
+    "segundos": 81,
+    "pasos": 2,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "arrastrar"
+    ],
+    "tokens": {
+      "entrada": 11386,
+      "salida": 422
+    },
+    "respuesta": "Voy a abrir Firefox en esa URL y luego tomar una captura para ver la página.\n\nLa página cargó. Veo la caja azul a la izquierda y la zona verde en el centro. Voy a arrastrar la caja azul dentro de la zona verde.\n\nAbí la página en Firefox y arrastré la caja azul dentro de la zona verde. El resultado se confirmó: la página muestra el mensaje \"Soltada dentro de la zona\" y la caja azul quedó dentro del"
+  },
+  {
+    "id": 11,
+    "nombre": "Escribir texto con símbolos",
+    "ok": false,
+    "detalle": "null",
+    "fin": "succeeded",
+    "segundos": 109,
+    "pasos": 4,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "escribir"
+    ],
+    "tokens": {
+      "entrada": 24476,
+      "salida": 565
+    },
+    "respuesta": "El campo está listo. Escribo el mensaje exacto y pulso Publicar.\n\nEl mensaje está escrito exactamente como se pidió. Ahora pulso el botón Publicar.\n\nHe完成ado la tarea. Aquí está el resumen:\n\n1. **Abri** Firefox en `http://host.docker.internal:7700/texto`.\n2. **Escribí exactamente** el mensaje: `¡Hola, ñandú! Éxito: 100% —` en el campo de texto.\n3. **Pulsé el botón Publicar.**\n\nEl mensaje quedó escr"
+  },
+  {
+    "id": 12,
+    "nombre": "Iniciar sesión (sitio de prueba)",
+    "ok": false,
+    "detalle": "null",
+    "fin": "succeeded",
+    "segundos": 199,
+    "pasos": 10,
+    "errores": 1,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "escribir"
+    ],
+    "tokens": {
+      "entrada": 63105,
+      "salida": 827
+    },
+    "respuesta": "La página de login cargó correctamente. Voy a completar los campos con las credenciales que me diste.\n\nEl clic cayó en el campo de Clave. Primero escribiré la clave ahí, luego llenaré el usuario.\n\nClave escrita. Ahora el usuario.\n\nEl campo de Usuario no se llenó, sigo en el de Clave. Voy a hacer clic en el campo de Usuario y escribir \"demo\".\n\nEl clic sigue cayendo en Clave. Voy al campo de Usuario"
+  },
+  {
+    "id": 13,
+    "nombre": "Marcar una casilla concreta",
+    "ok": true,
+    "detalle": "[false,false,true,false]",
+    "fin": "succeeded",
+    "segundos": 219,
+    "pasos": 13,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "zoom"
+    ],
+    "tokens": {
+      "entrada": 91650,
+      "salida": 1210
+    },
+    "respuesta": "Voy a abrir Firefox con esa URL y luego revisaré la pantalla para marcar la tercera tarea.\n\nLa página aún no cargó; está en una pestaña nueva vacía. Voy a escribir la URL en la barra de direcciones para navegar al sitio.\n\nLa página cargó y veo la lista. La tercera tarea es \"Regar las plantas\". Voy a hacer clic en su checkbox.\n\n\nEl clic cayó demasiado abajo, cerca de \"Pagar el recibo\". Voy a clicar"
+  },
+  {
+    "id": 14,
+    "nombre": "Cancelar un diálogo",
+    "ok": true,
+    "detalle": "{\"ok\":false}",
+    "fin": "succeeded",
+    "segundos": 305,
+    "pasos": 20,
+    "errores": 2,
+    "usadas": [
+      "abrir_aplicacion",
+      "esperar",
+      "clic",
+      "mover",
+      "lote",
+      "tecla"
+    ],
+    "tokens": {
+      "entrada": 144500,
+      "salida": 1503
+    },
+    "respuesta": "Voy a abrir Firefox con esa URL y luego hacer clic en «Eliminar cuenta» y cancelar la confirmación.\n\nLa página aún está cargando (\"Transferring data...\"). Espero un momento a que termine.\n\nLa página cargó. Ahora hago clic en «Eliminar cuenta».\n\n\nNo ha aparecido el diálogo de confirmación aún. Esperaré un momento a que se muestre.\n\n\nEl clic parece no haber alcanzado el botón. Lo vuelvo a pulsar cen"
+  },
+  {
+    "id": 15,
+    "nombre": "Crear un archivo en la terminal",
+    "ok": true,
+    "detalle": "\"hola mundo\\n\"",
+    "fin": "succeeded",
+    "segundos": 43,
+    "pasos": 3,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "escribir",
+      "tecla"
+    ],
+    "tokens": {
+      "entrada": 17538,
+      "salida": 366
+    },
+    "respuesta": "Hecho: abrí una terminal, escribí el comando `echo \"hola mundo\" > /tmp/hecho.txt` y lo ejecuté. El archivo `/tmp/hecho.txt` se creó correctamente con el texto «hola mundo» (el prompt volvió sin errores)."
+  },
+  {
+    "id": 16,
+    "nombre": "Ejecutar un comando y leerlo",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 62,
+    "pasos": 3,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "escribir",
+      "tecla"
+    ],
+    "tokens": {
+      "entrada": 17503,
+      "salida": 320
+    },
+    "respuesta": "Abrí una terminal, ejecuté `uname -s` y la respuesta fue:\n\n**Linux**"
+  },
+  {
+    "id": 17,
+    "nombre": "Contar archivos",
+    "ok": true,
+    "detalle": "esperado=4",
+    "fin": "succeeded",
+    "segundos": 65,
+    "pasos": 3,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion",
+      "escribir",
+      "tecla"
+    ],
+    "tokens": {
+      "entrada": 17554,
+      "salida": 330
+    },
+    "respuesta": "Dentro de `/opt/juego` hay **4 entradas** (archivos y carpetas, incluidos los ocultos)."
+  },
+  {
+    "id": 18,
+    "nombre": "Abrir la app Wichi de la VM",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 38,
+    "pasos": 1,
+    "errores": 0,
+    "usadas": [
+      "abrir_aplicacion"
+    ],
+    "tokens": {
+      "entrada": 9207,
+      "salida": 372
+    },
+    "respuesta": "La aplicación **wichi** está abierta y muestra una pantalla de creación de cuenta:\n\n- **Título:** «Hola, crea una cuenta»\n- Logo verde con una «W» en la parte superior.\n- Tres campos de texto: *Nombre*, *Contraseña* y *Repetir contraseña*.\n- Nota: la contraseña debe tener al menos 12 caracteres.\n- Un botón verde «Crear cuenta» y un enlace «Ya tengo cuenta → Iniciar sesión».\n\nEs la pantalla de regi"
+  },
+  {
+    "id": 19,
+    "nombre": "Jugar un poco y leer la velocidad",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 406,
+    "pasos": 23,
+    "errores": 1,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "esperar",
+      "mantener_tecla",
+      "tecla"
+    ],
+    "tokens": {
+      "entrada": 176252,
+      "salida": 1693
+    },
+    "respuesta": "Espera, parece que el clic puede no haber dado exactamente en el botón. Voy a esperar un momento para ver si carga, y si no, haré clic más centrado en el botón \"¡Jugar!!\".\n\nEl menú sigue en pantalla. Voy a hacer clic más centrado sobre el botón \"¡Jugar!!\".\n\nEl clic no parece haber activado el botón. Probemos con un doble clic directamente sobre el texto del botón \"¡Jugar!!\".\n\nEl doble clic tampoco"
+  },
+  {
+    "id": 20,
+    "nombre": "Elegir un carro en el juego",
+    "ok": true,
+    "detalle": "",
+    "fin": "succeeded",
+    "segundos": 187,
+    "pasos": 7,
+    "errores": 2,
+    "usadas": [
+      "abrir_aplicacion",
+      "clic",
+      "lote"
+    ],
+    "tokens": {
+      "entrada": 36839,
+      "salida": 710
+    },
+    "respuesta": "El juego ya abrió en el menú de selección de carros. Voy a hacer clic en el botón «Dominus» para elegirlo.\n\nEl clic cayó en Vortice, no en Dominus. Voy a hacer clic directamente en el botón «Dominus» que está centrado en la parte superior.\n\nEl clic falló con un error de xdotool. Reintentaré en el botón «Dominus».\n\nEl clic falla repetidamente. Intentaré mover el puntero primero y luego hacer clic e"
+  }
+]

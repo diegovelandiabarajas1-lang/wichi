@@ -1,0 +1,13 @@
+{
+  "esquema": 1,
+  "modelo": {
+    "baseURL": "https://integrate.api.nvidia.com/v1",
+    "id": "nvidia/nemotron-3.5-lightning-30b-a3b"
+  },
+  "remoto": {
+    "url": "https://wichi.tu-dominio.example",
+    "usuario": "opencode",
+    "claveEnv": "WICHI_REMOTO_CLAVE",
+    "esperaMs": 600000
+  }
+}

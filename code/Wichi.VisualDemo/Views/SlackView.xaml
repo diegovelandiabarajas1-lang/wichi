@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Wichi.VisualDemo.Views.SlackView">
+
+    <Grid Margin="32,24,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,24">
+            <TextBlock Classes="title" Text="Slack" />
+            <TextBlock Classes="subtitle" Text="Conecta Wichi con Slack. Solo demostración visual — no se envían datos reales." TextWrapping="Wrap" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="24">
+
+                <!-- Estado actual -->
+                <Border Classes="card" Padding="20">
+                    <StackPanel Spacing="16">
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Ellipse Width="12" Height="12" Fill="#F28B82" />
+                            <TextBlock Text="No configurado" FontSize="14.5" FontWeight="SemiBold" Foreground="#E6E8EB" />
+                        </StackPanel>
+                        <TextBlock Text="Aún no hay un token de Slack guardado en este equipo." FontSize="13" Foreground="#9AA0A6" TextWrapping="Wrap" />
+                        <Button Classes="primary" Content="Configurar Slack ahora" HorizontalAlignment="Left" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Tarjeta de configuración -->
+                <Border Classes="card" Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="section-title" Text="Configuración de Slack" />
+                        
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Token del bot" FontSize="12.5" Foreground="#E6E8EB" />
+                            <TextBox Watermark="xoxb-…" Background="#171A1F" Foreground="#E6E8EB" BorderBrush="#2A2F36" CornerRadius="12" Padding="14,12" FontSize="13.5" PasswordChar="•" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="8" Margin="0,12,0,0">
+                            <TextBlock Text="Canal o usuario predeterminado" FontSize="12.5" Foreground="#E6E8EB" />
+                            <TextBox Watermark="#general o @usuario" Background="#171A1F" Foreground="#E6E8EB" BorderBrush="#2A2F36" CornerRadius="12" Padding="14,12" FontSize="13.5" />
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,20,0,0">
+                            <Button Classes="tonal" Content="Probar conexión" />
+                            <Button Classes="primary" Content="Guardar y activar" />
+                        </StackPanel>
+
+                        <Border Margin="0,16,0,0" Padding="12" Background="#1F2329" CornerRadius="10">
+                            <StackPanel Spacing="8">
+                                <TextBlock Text="Cómo obtener el token" FontSize="12" FontWeight="SemiBold" Foreground="#00D4FF" />
+                                <TextBlock Text="1. Ve a api.slack.com/apps" FontSize="11.5" Foreground="#9AA0A6" />
+                                <TextBlock Text="2. Crea una app (From scratch)" FontSize="11.5" Foreground="#9AA0A6" />
+                                <TextBlock Text="3. Añade scopes: chat:write, channels:read, im:read" FontSize="11.5" Foreground="#9AA0A6" />
+                                <TextBlock Text="4. Instala en tu workspace y copia el Bot User OAuth Token" FontSize="11.5" Foreground="#9AA0A6" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Vista previa de uso -->
+                <Border Classes="card" Padding="24">
+                    <StackPanel Spacing="16">
+                        <TextBlock Classes="section-title" Text="Vista previa de uso" />
+                        <Border Padding="14" Background="#171A1F" CornerRadius="12" Margin="0,8,0,0">
+                            <Grid ColumnDefinitions="40,*">
+                                <TextBlock Text="🤖" FontSize="20" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="Hola, soy Wichi. He recibido tu solicitud y estoy procesando el despliegue en el servidor de producción." FontSize="13.5" Foreground="#E6E8EB" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12,0,0,0" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Text="Wichi enviaría este mensaje al canal configurado cuando el agente termine una tarea." FontSize="12" Foreground="#9AA0A6" TextWrapping="Wrap" Margin="0,8,0,0" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
